@@ -1,0 +1,45 @@
+/* Shared CounterStrike palette, derived from the finalized gameplay HUD.
+   Keep literal brand colors here; use semantic tokens in page styles. */
+.counterstrike-page {
+  --cs-paper: #030709;
+  --cs-white: #ffffff;
+  --cs-mist: #111b23;
+  --cs-line: #24313b;
+  --cs-line-strong: #425564;
+  --cs-ink: #e6edf2;
+  --cs-charcoal: #0b1118;
+  --cs-black: #030709;
+  --cs-slate: #a0adb7;
+  --cs-quiet: #74838f;
+  --cs-blue: #a7d4f5;
+  --cs-blue-ink: #8bc5eb;
+  --cs-blue-label: #8ebee0;
+  --cs-blue-wash: #142938;
+  --cs-amber: #f0d697;
+  --cs-amber-ink: #e6bf7a;
+  --cs-amber-wash: #2c2418;
+  --cs-danger: #e18d82;
+  --cs-shadow: 0 12px 36px rgb(0 0 0 / 35%);
+
+  --bg: var(--cs-paper);
+  --fg: var(--cs-ink);
+  --muted: var(--cs-slate);
+  --faint: var(--cs-quiet);
+  --surface: #0a1016;
+  --surface-muted: var(--cs-mist);
+  --border: var(--cs-line);
+  --border-strong: var(--cs-line-strong);
+  --link: var(--cs-ink);
+  --link-hover: var(--cs-blue-ink);
+  --accent: var(--cs-blue-ink);
+  --accent-soft: var(--cs-blue-wash);
+  --warm: var(--cs-amber-ink);
+  --warm-soft: var(--cs-amber-wash);
+  --badge-bg: var(--cs-mist);
+  --badge-border: var(--cs-line);
+  --badge-text: var(--cs-slate);
+  --card-bg: var(--surface);
+  --card-border: var(--cs-line);
+  --code-bg: var(--cs-mist);
+  --code-border: var(--cs-line);
+}

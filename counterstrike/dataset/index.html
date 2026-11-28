@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore CounterStrike-1K, a dataset of professional Counter-Strike 2 gameplay synchronized across ten player perspectives.">
+  <title>CounterStrike-1K · Dataset</title>
+  <link rel="preconnect" href="https://d139mm4b1v05x9.cloudfront.net" crossorigin>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../index.css?v=centered-byline">
+  <link rel="stylesheet" href="../landing-mosaic.css">
+  <link rel="stylesheet" href="../shared/syntax-highlighting.css">
+  <link rel="stylesheet" href="viewer.css?v=responsive-charts">
+  <link rel="stylesheet" href="feature-icons.css?v=clearer-layers">
+  <script type="module" src="../index.js?v=recorded-inputs"></script>
+  <script type="module" src="viewer.js?v=responsive-charts"></script>
+  <script type="module" src="dataset-search.js?v=direct-search"></script>
+  <script type="module" src="feature-icons.js?v=cdn-media"></script>
+</head>
+<body class="counterstrike-page project-index dataset-release-page">
+  <div class="project-shell">
+    <nav class="dataset-back-nav" aria-label="Main navigation">
+      <a href="../" aria-label="Back to CounterStrike" title="Back to CounterStrike">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12.5 8h-9m4-4-4 4 4 4"/>
+        </svg>
+      </a>
+    </nav>
+    <main>
+      <video class="dataset-opener" autoplay muted loop playsinline
+        src="https://d139mm4b1v05x9.cloudfront.net/releases/cs-1k-v0/v1/site-media/counterstrike/dataset/data/segment-01-thumbnail-earlier.mp4" disablepictureinpicture aria-label="CounterStrike dataset film"></video>
+      <header class="viewer-heading">
+        <h1 id="viewer-title">CounterStrike-1K</h1>
+        <p class="viewer-description">1000+ hours of Counter-Strike 2 gameplay</p>
+        <p class="viewer-byline">
+          <span class="author-name">Anirudhh Ramesh</span>
+          <span class="author-links">
+            <a href="https://arnieramesh.com/" aria-label="Website" title="Website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></a>
+            <a href="mailto:anirudhh.ramesh@gmail.com" aria-label="Email" title="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 6 9 7 9-7"/></svg></a>
+            <a href="https://x.com/arnie_hacker" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 2h3.3l-7.2 8.2L23.5 22h-6.7l-5.3-6.9L5.5 22H2.2l7.8-9L.5 2h6.9l4.8 6.3L18.9 2Zm-1.2 18h1.8L6.4 3.9H4.5L17.7 20Z"/></svg></a>
+          </span>
+        </p>
+        <p class="viewer-affiliation">ETH Zürich<sup>*</sup></p>
+        <div class="project-links">
+          <a class="publication-tag viewer-venue" href="https://openreview.net/forum?id=FsEoZwUHsR" title="View on OpenReview">NeurIPS 2026 E&amp;D</a>
+          <a href="https://openreview.net/pdf?id=FsEoZwUHsR">Paper</a>
+          <a href="https://github.com/AnirudhhRamesh/CounterStrike-Dataset">Code</a>
+          <a href="https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset"><span aria-hidden="true">🤗</span> Dataset</a>
+        </div>
+      </header>
+      <section class="dataset-abstract" aria-labelledby="abstract-title">
+        <h2 id="abstract-title" class="dataset-section-heading">Abstract</h2>
+        <p>CounterStrike-1K is a dataset of professional Counter-Strike 2 matches with ten synchronized player views. It pairs first-person video and stereo audio with frame-aligned actions and states and tick-level game events for multi-agent imitation learning and world modeling.</p>
+        <p class="viewer-affiliation-note">* Work done while a student at ETH Zürich.</p>
+      </section>
+      <section class="dataset-modality-section" id="dataset-modalities" aria-labelledby="features-title">
+        <h2 id="features-title" class="dataset-section-heading">Features</h2>
+        <div class="feature-icons">
+          <figure>
+            <div class="feature-art feature-stack feature-modalities" aria-hidden="true">
+              <div class="feature-sheet" style="--layer:-2.5">
+                <div class="feature-rgb-film">
+                  <video data-feature-video data-src="data/feature-modalities.mp4" data-source-start-frame="152" crossorigin="anonymous" muted loop playsinline preload="none"></video>
+                </div>
+                <span>RGB</span>
+              </div>
+              <div class="feature-sheet feature-sheet-overlay" style="--layer:-1.5"><canvas data-feature-tile="2" data-feature-mask-overlay width="320" height="180"></canvas><span>Masks</span></div>
+              <div class="feature-sheet feature-sheet-overlay feature-pose-sheet" style="--layer:-.5">
+                <canvas data-feature-poses width="640" height="360"></canvas>
+                <svg class="feature-pose-icon" viewBox="526 312 70 184" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m566 320 2 11 3 15 1 15 2 11 1 12m-4-38-9-8h-3m12 8-4-7 13 5 3 5-2 19-23-9m-5-21-3-1-13 18 1 1 12-7m25 35-9 9 3 40 9 42-4 12m1-103 9 9-1 44-17 3-2 14"/>
+                </svg>
+                <span>Poses</span>
+              </div>
+              <div class="feature-sheet feature-sheet-overlay" style="--layer:.5"><canvas data-feature-boxes-only width="640" height="360"></canvas><span>Boxes</span></div>
+              <div class="feature-sheet feature-sheet-overlay feature-camera-sheet" style="--layer:1.5" title="Recorded camera path and horizontal fields of view from cameras.parquet"><canvas data-feature-cameras width="480" height="270"></canvas><span>Cameras</span></div>
+              <div class="feature-sheet feature-sheet-overlay" style="--layer:2.5">
+                <div class="feature-stereo">
+                  <div class="feature-wave"><span>L</span><canvas data-feature-wave="left" width="128" height="24"></canvas></div>
+                  <div class="feature-wave"><canvas data-feature-wave="right" width="128" height="24"></canvas><span>R</span></div>
+                </div>
+                <span>Stereo</span>
+              </div>
+            </div>
+            <figcaption>Multimodal<span class="feature-sr-only"> · RGB, masks, poses, bounding boxes, camera path and field of view, and stereo audio</span></figcaption>
+          </figure>
+          <figure class="feature-maps-card">
+            <div class="feature-art feature-stack feature-maps" data-feature-maps aria-hidden="true"></div>
+            <figcaption>8 Maps<span class="feature-sr-only"> · Ancient, Anubis, Cache, Dust II, Inferno, Mirage, Nuke and Overpass</span></figcaption>
+          </figure>
+          <figure class="feature-hours">
+            <div class="feature-art feature-hours-art" aria-hidden="true">
+              <div class="feature-total-number"><span data-feature-hours>1,208</span></div>
+            </div>
+            <figcaption>
+              <span class="feature-total-label"><span class="feature-sr-only" data-feature-total-label>1,208 </span>Total hours</span>
+              <span class="feature-sync-hours"><strong data-feature-sync-hours></strong>Synchronized hours <small>· 2+ POVs alive</small></span>
+            </figcaption>
+          </figure>
+          <figure class="feature-inputs-card">
+            <div class="feature-art feature-inputs-art" aria-hidden="true">
+              <div class="feature-controls" data-feature-controls></div>
+              <div class="feature-events-window">
+                <ul class="feature-events" data-feature-events></ul>
+              </div>
+            </div>
+            <figcaption>Ground-truth action, states and events</figcaption>
+          </figure>
+          <figure class="feature-povs">
+            <div class="feature-art feature-pov-art" data-feature-povs aria-hidden="true">
+              <span class="feature-side feature-side-ct">CT</span>
+              <span class="feature-side feature-side-t">T</span>
+              <span class="feature-pov-timeline" data-pov-timeline></span>
+            </div>
+            <figcaption>10 Synchronized Views<span class="feature-sr-only"> · CT above T</span></figcaption>
+          </figure>
+          <template id="feature-controls">
+            <div class="feature-wasd">
+              <kbd data-input="forward">W</kbd>
+              <kbd data-input="left">A</kbd><kbd data-input="back">S</kbd><kbd data-input="right">D</kbd>
+            </div>
+            <div class="feature-mouse" data-feature-mouse>
+              <span class="feature-mouse-button"><span class="feature-mouse-cap">L</span></span>
+              <span class="feature-mouse-button"><span class="feature-mouse-cap">R</span></span>
+              <span class="feature-mouse-aim"><i></i></span>
+            </div>
+            <dl class="feature-state">
+              <div><dt>Health</dt><dd data-feature-health>100</dd></div>
+              <div><dt>Armor</dt><dd data-feature-armor>100</dd></div>
+            </dl>
+          </template>
+        </div>
+      </section>
+      <section class="release-get-started" aria-labelledby="get-started-title">
+        <h2 id="get-started-title" class="dataset-section-heading">Get Started</h2>
+        <div class="dataset-bibtex-block release-code-block">
+          <div class="release-code-input">
+            <span class="release-code-label">Python</span>
+            <div class="release-code-actions">
+              <div class="dataset-citation-copy">
+                <button type="button" data-copy-snippet hidden>Copy</button>
+                <span class="dataset-citation-status" role="status"></span>
+              </div>
+              <button type="button" data-run-snippet aria-controls="snippet-output" aria-expanded="false" hidden>Run</button>
+            </div>
+            <pre class="dataset-bibtex"><code class="language-python"><span class="kn">from</span> <span class="nn">dataset.cs2_dataset</span> <span class="kn">import</span> <span class="nc">CounterStrikeDataset</span>
+
+dataset = <span class="nc">CounterStrikeDataset</span>.<span class="nf">from_hub</span>(
+    <span class="s2">"ArnieRamesh/CounterStrike-Dataset"</span>,
+    release=<span class="s2">"1k"</span>,
+    split=<span class="s2">"train"</span>,
+    sequence_length=<span class="mi">16</span>,
+    modalities=[<span class="s2">"masks"</span>]
+)
+sample = <span class="nf">next</span>(<span class="nf">iter</span>(dataset))
+<span class="nf">print</span>(sample[<span class="s2">"sample_key"</span>], sample[<span class="s2">"rgb"</span>].shape)</code></pre>
+          </div>
+          <div class="release-code-output" id="snippet-output" role="group" aria-labelledby="snippet-output-title" hidden>
+            <div class="release-code-output-header">
+              <span class="release-code-label" id="snippet-output-title">Output</span>
+              <button type="button" data-close-snippet>Close</button>
+            </div>
+            <pre class="dataset-bibtex" tabindex="0"><code class="language-python"><span class="s1">match_2762714ec0__r019_p01</span> (<span class="mi">16</span>, <span class="mi">3</span>, <span class="mi">720</span>, <span class="mi">1280</span>)
+
+<span class="c1"># Sample with modalities=("masks", "audio")</span>
+{
+  <span class="s1">'sample_key'</span>: <span class="s1">'match_2762714ec0__r019_p01'</span>,
+  <span class="s1">'frame_indices'</span>: <span class="kc">...</span>,   <span class="c1"># (16,) int64</span>
+  <span class="s1">'ticks'</span>: <span class="kc">...</span>,           <span class="c1"># (16,) int64</span>
+  <span class="s1">'fps'</span>: <span class="mi">32</span>,
+  <span class="s1">'map'</span>: <span class="s1">'de_dust2'</span>,
+  <span class="s1">'match_id'</span>: <span class="s1">'2762714ec0'</span>,
+  <span class="s1">'round_idx'</span>: <span class="mi">19</span>, <span class="s1">'pov_idx'</span>: <span class="mi">1</span>, <span class="s1">'team_side'</span>: <span class="s1">'T'</span>,
+  <span class="s1">'rgb'</span>: <span class="kc">...</span>,             <span class="c1"># (16, 3, 720, 1280) uint8</span>
+  <span class="s1">'masks'</span>: <span class="kc">...</span>,           <span class="c1"># (16, 720, 1280) uint8</span>
+  <span class="s1">'mask_palette'</span>: <span class="kc">...</span>,    <span class="c1"># (256, 3) uint8</span>
+  <span class="s1">'audio'</span>: <span class="kc">...</span>,           <span class="c1"># (2, 22050) float32</span>
+  <span class="s1">'audio_sample_rate'</span>: <span class="mi">44100</span>,
+  <span class="s1">'actions'</span>: {<span class="kc">...</span>},        <span class="c1"># Buttons (16, 12), aim, weapon selection</span>
+  <span class="s1">'state'</span>: {<span class="kc">...</span>},          <span class="c1"># 31 per-frame fields</span>
+}</code></pre>
+          </div>
+        </div>
+      </section>
+      <section class="release-viewer" aria-labelledby="viewer-overview-title">
+        <section class="viewer-overview" aria-labelledby="viewer-overview-title">
+          <h2 id="viewer-overview-title" class="dataset-section-heading">Dataset Viewer</h2>
+          <dl class="viewer-release-totals" data-release-totals aria-label="CS-1K release totals"></dl>
+          <div class="viewer-stats" data-release-stats hidden>
+            <section class="viewer-stat viewer-stat-weapons" aria-labelledby="viewer-weapons-title">
+              <header>
+                <h3 id="viewer-weapons-title" title="Share of alive POV frames">Most active weapons</h3>
+                <div class="viewer-stat-tabs" data-weapon-sides role="group" aria-label="Weapon usage by side"></div>
+              </header>
+              <div class="viewer-stat-chart">
+                <video class="viewer-weapon-preview" data-weapon-preview muted loop playsinline preload="none" aria-label="Weapon POV preview"></video>
+                <ul class="viewer-stat-legend viewer-weapon-ranked" data-weapon-legend aria-label="Top weapons by share of alive POV frames"></ul>
+              </div>
+            </section>
+            <section class="viewer-stat viewer-stat-hours" aria-labelledby="viewer-side-hours-title">
+              <h3 id="viewer-side-hours-title">Hours per Team</h3>
+              <div class="viewer-stat-chart">
+                <div class="viewer-stat-pie" data-side-pie aria-hidden="true"></div>
+                <ul class="viewer-stat-legend" data-side-hours aria-label="POV-hour share by side"></ul>
+              </div>
+            </section>
+            <section class="viewer-stat viewer-stat-distribution" data-duration-card aria-labelledby="viewer-duration-title" hidden>
+              <h3 id="viewer-duration-title">Round durations</h3>
+              <ol class="viewer-distribution" data-duration-bars aria-label="Released round counts by duration"></ol>
+              <div class="viewer-distribution-axis" data-duration-axis aria-hidden="true"></div>
+              <div class="viewer-distribution-foot">
+                <span title="Elapsed time from the first released POV frame to the end of the last released POV clip">Duration (minutes)</span>
+                <output class="viewer-distribution-detail"></output>
+              </div>
+            </section>
+            <section class="viewer-stat viewer-stat-distribution" data-sync-card aria-labelledby="viewer-sync-title" hidden>
+              <h3 id="viewer-sync-title">Synchronized views</h3>
+              <ol class="viewer-distribution" data-sync-bars aria-label="Time by number of simultaneous alive player views"></ol>
+              <div class="viewer-distribution-foot">
+                <span title="Share of time with at least one released POV alive">Alive POVs</span>
+                <output class="viewer-distribution-detail"></output>
+              </div>
+            </section>
+            <section class="viewer-stat viewer-stat-map-picker" aria-labelledby="viewer-map-picker-title">
+              <h3 id="viewer-map-picker-title">Maps</h3>
+              <div class="viewer-maps-layout">
+                <div class="viewer-map-hour-filters" data-minimap-maps role="group" aria-label="Filter matches by map"></div>
+                <figure class="viewer-minimap-layout" aria-label="Player time and map areas">
+                  <output data-minimap-coverage aria-live="polite" title="Share of the 2D navigation mesh in 32-unit cells visited by alive players. All maps are weighted by navigation area."></output>
+                  <div class="viewer-minimap-gallery" data-minimap-gallery aria-label="Trajectory hotspots by map"></div>
+                  <div class="viewer-trajectory-stage" data-minimap-stage role="img" hidden>
+                    <img width="424" height="424" data-minimap alt="">
+                    <canvas width="424" height="424" data-minimap-trajectories aria-hidden="true" hidden></canvas>
+                  </div>
+                  <div class="viewer-map-areas" data-map-areas hidden>
+                    <h4 title="Most-observed place name per 2D position cell in sampled CS-1K state rows.">Map areas</h4>
+                    <div class="viewer-area-stage" data-area-stage role="group" aria-label="Map area clip points" hidden>
+                      <canvas width="424" height="424" aria-hidden="true"></canvas>
+                      <div class="viewer-area-markers" data-area-markers></div>
+                    </div>
+                    <span data-area-status role="status"></span>
+                    <div class="viewer-stat-tabs viewer-floor-tabs" data-minimap-floors role="group" aria-label="Nuke floor" hidden>
+                      <button type="button" data-floor="upper" aria-pressed="true">Upper</button>
+                      <button type="button" data-floor="lower" aria-pressed="false">Lower</button>
+                    </div>
+                  </div>
+                  <figcaption class="viewer-hotspot-key" title="Heatmap colors show relative alive player time in 32-unit cells for the selected map or floor.">
+                    <span>Less time</span><span class="viewer-hotspot-scale" aria-hidden="true"></span><span>More time</span>
+                  </figcaption>
+                </figure>
+                <aside class="viewer-area-preview" id="map-area-preview" data-map-area-preview role="tooltip" hidden>
+                  <header><strong data-area-name></strong><span data-area-example></span></header>
+                  <video muted loop playsinline preload="none" aria-hidden="true" hidden></video>
+                </aside>
+              </div>
+            </section>
+          </div>
+        </section>
+        <section class="viewer-browser" aria-label="Matches">
+          <header class="viewer-match-tools">
+            <input type="search" data-round-lookup aria-label="Match or round ID" placeholder="Paste a match or round ID" autocomplete="off" spellcheck="false" disabled>
+            <p data-round-lookup-status role="status"></p>
+            <p data-feed role="status"></p>
+          </header>
+          <div class="viewer-matches" data-matches></div>
+          <div class="viewer-pagination"><button type="button" data-page-prev aria-label="Previous matches">←</button><span data-pages></span><button type="button" data-page-next aria-label="Next matches">→</button></div>
+          <aside class="viewer-match-preview" id="match-round-preview" data-match-preview role="tooltip" hidden>
+            <header><strong data-preview-round></strong><span data-preview-outcome></span></header>
+            <div class="viewer-match-preview-stage">
+              <div class="viewer-round-skeleton" aria-hidden="true">
+                <div class="viewer-team-row" data-team="CT">
+                  <span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span>
+                </div>
+                <div class="viewer-team-row" data-team="T">
+                  <span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span>
+                </div>
+              </div>
+              <video muted loop playsinline preload="none" aria-hidden="true" hidden></video>
+              <span data-preview-message role="status"></span>
+            </div>
+          </aside>
+        </section>
+        <section class="viewer-round-player" id="round-viewer" aria-label="Synchronized round playback">
+          <div class="viewer-round-stage">
+            <div class="viewer-round-skeleton" aria-hidden="true">
+              <div class="viewer-team-row" data-team="CT">
+                <span class="viewer-team-label">CT</span>
+                <span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span>
+              </div>
+              <div class="viewer-team-row" data-team="T">
+                <span class="viewer-team-label">T</span>
+                <span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span><span class="viewer-pov-tile"></span>
+              </div>
+            </div>
+            <div class="viewer-native-round" data-round-grid role="group" tabindex="0" aria-label="Ten synchronized player views. Press Space to pause or play." hidden></div>
+            <div class="viewer-round-media" data-media role="group" tabindex="0" aria-label="Sample round. Press Space to pause or play." hidden>
+              <canvas width="1600" height="360" data-round-canvas aria-label="Ten synchronized player views with recorded inputs"></canvas>
+              <div class="viewer-video-plane">
+                <video data-round-video muted playsinline preload="none" crossorigin="anonymous" aria-hidden="true"></video>
+                <div data-cloud-cells hidden></div>
+              </div>
+            </div>
+          </div>
+          <div class="viewer-preview-caption">
+            <p class="viewer-preview-note">*Using low-res encoding for faster previews, the dataset itself is higher quality</p>
+            <p class="viewer-preview-status feature-sr-only" data-preview-status role="status"></p>
+          </div>
+          <div class="viewer-player-controls" data-player-controls>
+            <div class="viewer-player-transport">
+              <div class="viewer-round-primary">
+                <button type="button" class="dataset-play-toggle" data-play aria-label="Play" title="Play"></button>
+                <button type="button" data-copy-round-id aria-label="Copy round ID" disabled>Copy ID</button>
+                <span data-round-copy-status role="status"></span>
+              </div>
+              <button type="button" data-playback-speed aria-label="Playback speed 1×" title="Cycle playback speed">1×</button>
+              <button type="button" data-mute>Unmute</button>
+              <div class="viewer-layer-controls" role="group" aria-label="Viewer overlays">
+                <button type="button" data-round-hud aria-pressed="true" hidden>HUD</button>
+                <button type="button" data-round-masks aria-pressed="false" hidden>Masks</button>
+                <button type="button" data-round-boxes aria-label="Bounding boxes" aria-pressed="false" disabled>Boxes</button>
+              </div>
+              <button type="button" data-low-bandwidth aria-pressed="false" hidden>Low bandwidth</button>
+              <span data-bundled-masks hidden>RGB + masks</span>
+            </div>
+            <div class="dataset-zoom-timeline viewer-round-timeline">
+              <div class="dataset-zoom-timeline-content">
+                <div class="dataset-timeline-ruler" data-timeline-ruler aria-hidden="true"></div>
+                <input type="range" class="dataset-timeline-slider" min="0" max="1" step="any" value="0" data-seek aria-label="Seek round">
+                <span class="dataset-timeline-track-label">Kills</span>
+                <div class="dataset-event-rail" data-event-track="kills" role="group" aria-label="Kill events"></div>
+                <span class="dataset-timeline-track-label">Bomb</span>
+                <div class="dataset-event-rail" data-event-track="bomb" role="group" aria-label="Bomb events"></div>
+                <span class="dataset-timeline-track-label">Utility</span>
+                <div class="dataset-event-rail" data-event-track="utility" role="group" aria-label="Utility events"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+      <section class="dataset-search" id="dataset-search" aria-labelledby="dataset-search-title">
+        <h2 id="dataset-search-title" class="dataset-section-heading">Search the dataset</h2>
+        <form class="dataset-search-form">
+          <svg class="dataset-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>
+          </svg>
+          <input type="search" name="text" aria-label="Search the dataset" maxlength="500" required
+            value="A low-health player using a galil plants a bomb on A Site on dust2"
+            placeholder="A low-health player using a galil plants a bomb on A Site on dust2">
+          <button type="submit" disabled>Run</button>
+        </form>
+        <details class="dataset-search-details" data-search-details hidden>
+          <summary>Raw query</summary>
+          <pre class="dataset-bibtex dataset-search-query"><code></code></pre>
+        </details>
+        <p class="viewer-legend" data-search-status role="status"></p>
+        <div class="dataset-search-layout">
+          <div class="dataset-search-results" data-search-results role="group" aria-label="Search results"></div>
+          <div class="dataset-search-preview" data-search-preview hidden>
+            <div class="dataset-search-moments" data-search-moments role="group" aria-label="Sequence moments" hidden></div>
+            <div class="dataset-search-screen">
+              <video muted playsinline preload="metadata" aria-label="Matched RGB clip"></video>
+              <canvas width="320" height="180" data-search-masks aria-hidden="true" hidden></canvas>
+              <canvas width="1280" height="720" data-search-boxes aria-hidden="true" hidden></canvas>
+              <canvas width="1280" height="720" data-search-hud aria-hidden="true" hidden></canvas>
+              <span data-search-preview-status role="status"></span>
+            </div>
+            <div class="dataset-search-download" data-search-download hidden>
+              <progress max="100" aria-label="Clip buffer"></progress>
+              <span aria-hidden="true"></span>
+            </div>
+            <div class="dataset-search-playback" hidden>
+              <div class="dataset-search-transport">
+                <button type="button" class="dataset-play-toggle" data-search-play aria-label="Play" title="Play"></button>
+                <span class="dataset-search-time" data-search-time aria-hidden="true"></span>
+                <button type="button" data-search-speed aria-label="Playback speed 1×" title="Cycle playback speed">1×</button>
+                <div class="dataset-timeline-zoom" role="group" aria-label="Timeline zoom">
+                  <button type="button" data-timeline-zoom-out aria-label="Zoom out" title="Zoom out">−</button>
+                  <output data-timeline-zoom aria-label="Timeline magnification">2×</output>
+                  <button type="button" data-timeline-zoom-in aria-label="Zoom in" title="Zoom in">+</button>
+                </div>
+                <button type="button" data-search-audio aria-label="Mute" aria-pressed="true" title="Mute">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 6h3l3-3v10l-3-3H2z"/><path class="search-audio-wave" d="M11 5a4 4 0 0 1 0 6"/><path class="search-audio-muted" d="m11 6 4 4m0-4-4 4"/>
+                  </svg>
+                </button>
+                <button type="button" data-search-fullscreen aria-label="Toggle fullscreen" title="Toggle fullscreen">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                    <path d="M6 2H2v4m8-4h4v4M2 10v4h4m8-4v4h-4"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="dataset-search-layers" role="group" aria-label="Clip overlays">
+                <button type="button" data-search-layer="hud" aria-pressed="true">HUD</button>
+                <button type="button" data-search-layer="masks" aria-pressed="false">Masks</button>
+                <button type="button" data-search-layer="boxes" aria-pressed="false">Boxes</button>
+              </div>
+              <div class="dataset-zoom-timeline dataset-search-timeline">
+                <div class="dataset-zoom-timeline-content">
+                  <div class="dataset-timeline-ruler" data-timeline-ruler aria-hidden="true"></div>
+                  <input type="range" class="dataset-timeline-slider" data-search-seek aria-label="Seek clip" min="0" max="1" value="0" step="any">
+                  <span class="dataset-timeline-track-label">Kills</span>
+                  <div class="dataset-event-rail" data-event-track="kills" role="group" aria-label="Kill events"></div>
+                  <span class="dataset-timeline-track-label">Bomb</span>
+                  <div class="dataset-event-rail" data-event-track="bomb" role="group" aria-label="Bomb events"></div>
+                  <span class="dataset-timeline-track-label">Utility</span>
+                  <div class="dataset-event-rail" data-event-track="utility" role="group" aria-label="Utility events"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="dataset-acknowledgments" id="acknowledgments" aria-labelledby="acknowledgments-title">
+        <h2 id="acknowledgments-title" class="dataset-section-heading">Acknowledgments</h2>
+        <div class="dataset-grant">
+          <a href="https://odyssey.systems/"><img src="data/odyssey-logo.svg" width="144" height="32" alt="Odyssey" loading="lazy"></a>
+          <p>Special thanks to <a href="https://x.com/olivercameron">Oliver Cameron</a> from <a href="https://odyssey.systems/">Odyssey</a> for a compute grant.</p>
+        </div>
+        <p>Thanks to <a href="https://arthurgervais.com/">Prof. Arthur Gervais</a> for academic support.</p>
+        <p>Thanks to <a href="https://wendlerc.github.io/">Chris Wendler</a> for his support.</p>
+        <p>Thanks to <a href="https://danielvanstrien.xyz">Daniel van Strien</a> from HuggingFace for help &amp; storage grant approval.</p>
+        <p>Thanks to the maintainers of <a href="https://github.com/akiver/cs-demo-manager">CS Demo Manager</a>, <a href="https://github.com/LaihoE/demoparser">demoparser2</a>, <a href="https://github.com/pnxenopoulos/awpy">AWpy</a>, and <a href="https://s2v.app/">Source 2 Viewer</a>.</p>
+      </section>
+      <section class="dataset-citation" id="citation" aria-labelledby="citation-title">
+        <h2 id="citation-title" class="dataset-section-heading">Cite this work</h2>
+        <div class="dataset-bibtex-block">
+          <div class="dataset-citation-copy">
+            <button type="button" data-copy-citation hidden>Copy BibTeX</button>
+            <span class="dataset-citation-status" role="status"></span>
+          </div>
+          <pre class="dataset-bibtex"><code>@inproceedings{ramesh2026counterstrike,
+  author    = {Ramesh, Anirudhh},
+  title     = {{CounterStrike-Dataset}: A Large-Scale, Multi-Perspective Professional Gameplay Dataset for Action and World Modeling},
+  booktitle = {Neural Information Processing Systems},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=FsEoZwUHsR}
+}</code></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/* The HUD is rendered in video coordinates and remains part of the clip at every scale. */
+input-overlay { position: absolute; inset: 0; z-index: 4; display: block; width: 100%; height: 100%; pointer-events: none; }
+input-overlay[hidden] { display: none; }
+input-overlay canvas { display: block; width: 100%; height: 100%; }
+.zoom-featured-wrap { position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none; }
+.zoom-featured-wrap .zoom-featured { width: 100%; height: 100%; transform: none; }
+
+/* Canvas includes the full shared HUD: controls, vitals, inventory and crosshair. */

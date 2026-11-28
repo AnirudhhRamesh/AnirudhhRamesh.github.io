@@ -1,0 +1,35 @@
+/* Team colors match the gameplay HUD. The chart is static and needs no JavaScript. */
+.team-hours { margin: 36px 0; padding: 24px 0; border-top: 1px solid var(--border, #d8e0e6); border-bottom: 1px solid var(--border, #d8e0e6); max-width: 720px; }
+.team-hours figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.team-hours figcaption :is(h2, h3, h4) { margin: 0; color: var(--fg, #18232d); font-size: 18px; font-weight: 500; letter-spacing: -.02em; }
+.team-hours-total { margin: 0; color: var(--fg, #18232d); font-size: 27px; font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: -.035em; white-space: nowrap; }
+.team-hours-total span { color: var(--muted, #5c6d7b); font-size: 12px; letter-spacing: 0; }
+.team-hours-body { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 36px; align-items: center; }
+.team-hours-pie { display: block; width: 210px; height: 210px; overflow: visible; }
+.team-hours-pie path { stroke: var(--bg, #f7f9fa); stroke-width: 2; }
+.team-hours-pie path:hover { filter: brightness(.96); }
+.team-hours-t { fill: var(--cs-amber, #f0d697); background: var(--cs-amber, #f0d697); }
+.team-hours-ct { fill: var(--cs-blue, #a7d4f5); background: var(--cs-blue, #a7d4f5); }
+.team-hours-legend { display: grid; gap: 22px; margin: 0; }
+.team-hours-legend > div { display: grid; gap: 8px; }
+.team-hours-legend dt { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--fg, #18232d); }
+.team-hours-abbr { color: var(--muted, #5c6d7b); font-size: 12px; }
+.team-hours-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+.team-hours-legend dd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 0 17px; font-variant-numeric: tabular-nums; }
+.team-hours-legend strong { font-size: 21px; font-weight: 400; color: var(--fg, #18232d); }
+.team-hours-legend strong span { font-size: 12px; color: var(--muted, #5c6d7b); }
+.team-hours-percent { font-size: 13px; color: var(--muted, #5c6d7b); }
+.team-hours .team-hours-note { margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted, #5c6d7b); }
+@media (max-width: 560px) {
+  .team-hours figcaption { display: block; }
+  .team-hours-total { margin-top: 8px; }
+  .team-hours-body { grid-template-columns: 140px minmax(0, 1fr); gap: 16px; }
+  .team-hours-pie { width: 140px; height: 140px; }
+  .team-hours-legend dt { flex-wrap: wrap; gap: 5px; font-size: 12px; }
+  .team-hours-legend dd { flex-wrap: wrap; gap: 3px 12px; }
+  .team-hours-legend strong { font-size: 18px; }
+}
+@media (max-width: 350px) {
+  .team-hours-body { grid-template-columns: 1fr; gap: 12px; }
+  .team-hours-pie { margin: 0 auto; }
+}

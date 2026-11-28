@@ -1,0 +1,24 @@
+.dataset-comparison { margin:40px 0; padding:28px 0; border-block:1px solid var(--border); }
+.dataset-comparison h3 { margin-top:0; }
+.dataset-comparison > p { color:var(--muted); }
+.dataset-comparison table { width:100%; min-width:680px; table-layout:fixed; border-collapse:collapse; }
+.dataset-comparison thead th:first-child { width:19%; }
+.dataset-comparison thead th { padding:18px 12px 24px; text-align:left; vertical-align:top; font-weight:400; border-bottom:1px solid var(--border); }
+.dataset-comparison thead a { display:block; color:var(--fg); font-size:18px; letter-spacing:-.035em; margin-bottom:16px; }
+.dataset-comparison thead strong { display:block; font-weight:400; font-size:26px; letter-spacing:-.035em; font-variant-numeric:tabular-nums; }
+.dataset-comparison thead span { display:block; color:var(--muted); font-size:11px; margin-top:4px; }
+.dataset-comparison thead .comparison-current { background:var(--surface-muted); box-shadow:inset 0 2px var(--cs-blue-label); }
+.dataset-comparison tbody th { font-size:12px; font-weight:500; color:var(--muted); text-align:left; }
+.dataset-comparison tbody td { font-size:13px; line-height:1.5; vertical-align:top; }
+.dataset-comparison tbody th,.dataset-comparison tbody td { padding:17px 12px; border-bottom:1px solid var(--border); }
+.dataset-comparison small { display:block; font-size:11px; color:var(--muted); margin-top:7px; }
+.comparison-period { display:inline-block; padding:4px 7px; font-size:11px; }
+.comparison-period.before { background:var(--cs-amber-wash); color:var(--cs-amber-ink); }
+.comparison-period.after { background:var(--cs-blue-wash); color:var(--cs-blue-ink); }
+.dataset-comparison .comparison-note { margin:16px 0 0; font-size:12px; }
+.comparison-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.common-dataset-schema .common-file-tree { background:var(--surface-muted); border:1px solid var(--border); padding:20px; overflow:auto; font-size:12px; line-height:1.7; }
+.shared-state-fields { margin:18px 0; color:var(--muted); font-size:13px; }
+.shared-state-fields summary { cursor:pointer; }
+.common-dataset-schema { scroll-margin-top:24px; }
+@media(max-width:600px) { .dataset-comparison { margin:28px 0; padding:20px 0; } }

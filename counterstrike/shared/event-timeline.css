@@ -1,0 +1,25 @@
+game-event-timeline{display:block;margin:15px 0 4px;min-width:0;font-family:inherit;color:var(--muted)}
+.event-timeline-heading{display:flex;justify-content:space-between;gap:12px;font-size:11px;line-height:1.4;margin-bottom:8px;min-height:16px}
+.event-current{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--fg);font-variant-numeric:tabular-nums}
+.event-timeline-grid{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;padding-right:6px}
+.event-row-labels{display:grid;grid-template-rows:34px 22px 22px;font-size:10px;align-items:end;padding-bottom:1px;height:78px}
+.event-row-labels span{align-self:center}
+.event-tracks{position:relative;min-width:0}
+.event-track{position:relative;height:22px;border-bottom:1px solid var(--border)}
+.event-track[data-kind=kills]{height:34px}
+.event-playhead{position:absolute;z-index:3;top:0;height:78px;width:1px;background:var(--fg);pointer-events:none;opacity:.75}
+.event-playhead::before{content:'';position:absolute;left:-3px;top:0;width:7px;height:4px;background:var(--fg);clip-path:polygon(0 0,100% 0,50% 100%)}
+.event-track button.event-marker{position:absolute;z-index:2;top:50%;width:8px;height:8px;min-width:0;padding:0;border:1px solid var(--cs-blue-label);border-radius:50%;background:var(--cs-blue-label);transform:translate(-50%,-50%);cursor:pointer;opacity:.55}
+.event-track[data-kind=kills] button.event-marker{top:25px;border-radius:1px;width:9px;height:9px;transform:translate(-50%,-50%)}
+.event-track[data-kind=utility] button.event-marker{background:var(--cs-orange-label,#b78451);border-color:var(--cs-orange-label,#b78451)}
+.event-track button.event-marker[data-pov-death=true]{background:#bd6057;border-color:#bd6057}
+.event-track button.event-marker[data-state=past]{opacity:.85}
+.event-track button.event-marker[data-state=active],.event-track button.event-marker:hover,.event-track button.event-marker:focus-visible{opacity:1;outline:2px solid var(--surface);outline-offset:2px;box-shadow:0 0 0 3px var(--border)}
+.event-kill-label{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap;font-size:10px;color:var(--muted);line-height:1;pointer-events:none}
+.event-start .event-kill-label{margin-left:20px}.event-end .event-kill-label{margin-left:-20px}
+.event-time-axis{position:relative;height:19px;margin-top:5px;font:9px ui-monospace,monospace;color:var(--faint)}
+.event-time-axis span{position:absolute;transform:translateX(-50%)}
+.event-time-axis span:first-child{transform:none}.event-time-axis span:last-child{transform:translateX(-100%)}
+@media(max-width:540px){.event-kill-label{display:none}.event-timeline-grid{grid-template-columns:42px minmax(0,1fr);gap:7px}.event-timeline-heading{font-size:10px}}
+
+.event-marker[data-pov-death=true] .event-kill-label{color:#bd6057}

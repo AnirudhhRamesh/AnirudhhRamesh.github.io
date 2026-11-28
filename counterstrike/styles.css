@@ -1,0 +1,68 @@
+@import url("theme.css");
+@import url("shared/syntax-highlighting.css");
+
+/* Shared theme and typography for CounterStrike project pages. */
+.counterstrike-page {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  accent-color: var(--accent);
+  color-scheme: dark;
+  font-size: 16px;
+}
+.counterstrike-page h1, .counterstrike-page h2, .counterstrike-page h3 { font-weight: 500; }
+.counterstrike-page ::selection { color: var(--surface); background: var(--fg); }
+.counterstrike-page .eyebrow { display: block; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 12px; }
+.counterstrike-page h1 { font-size: clamp(25px, 3vw, 36px); line-height: 1.25; letter-spacing: -.035em; margin: 10px 0; overflow-wrap: anywhere; }
+.counterstrike-page .author { font-size: 14px; color: var(--muted); margin: 0 0 22px; }
+.counterstrike-page .project-links { display: flex; gap: 9px; flex-wrap: wrap; }
+.counterstrike-page .project-links a { padding: 7px 13px; border: 1px solid var(--border); border-radius: 3px; font-size: 12px; color: var(--fg); background: var(--surface); }
+.counterstrike-page .post-body { font-size: 15px; line-height: 1.8; color: var(--fg); }
+.counterstrike-page .post-body p { margin-bottom: 17px; }
+.counterstrike-page .post-body li { color: var(--fg); font-size: inherit; margin-bottom: 8px; }
+.counterstrike-page .post-body ul { padding-left: 23px; margin: 12px 0 24px; }
+.counterstrike-page .post-body li::marker { color: var(--fg); }
+.counterstrike-page .post-body h2, .counterstrike-page .post-body h3 { font-size: 23px; color: var(--fg); line-height: 1.35; margin: 48px 0 18px; letter-spacing: -.025em; scroll-margin-top: 30px; }
+.counterstrike-page .post-body h4 { font-size: 17px; color: var(--fg); line-height: 1.5; margin: 32px 0 12px; scroll-margin-top: 30px; }
+.counterstrike-page button, .counterstrike-page select { font: inherit; font-size: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); border-radius: 3px; padding: 7px 11px; cursor: pointer; }
+.counterstrike-page button:hover { background: var(--surface-muted); }
+.counterstrike-page button.primary:hover, .counterstrike-page .landing-primary:hover { background: var(--fg); color: var(--surface); }
+.counterstrike-page button:focus-visible, .counterstrike-page a:focus-visible, .counterstrike-page select:focus-visible, .counterstrike-page summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.counterstrike-page button.primary { background: var(--fg); color: var(--surface); border-color: var(--fg); font-weight: 600; }
+.counterstrike-page [hidden] { display: none !important; }
+.counterstrike-page .post-body p { margin-bottom: 10px; }
+.counterstrike-page .post-body li { margin-bottom: 4px; }
+.counterstrike-page .post-body ul { margin: 8px 0 16px; }
+.counterstrike-page .post-body h2, .counterstrike-page .post-body h3 { margin: 28px 0 10px; font-size: 21px; }
+.counterstrike-page .post-body h4 { margin: 20px 0 8px; }
+.counterstrike-page a:hover { color: var(--link-hover); }
+.counterstrike-page input, .counterstrike-page progress { accent-color: var(--accent); }
+.dataset-acknowledgements { max-width: 760px; margin-top: 40px; }
+.dataset-acknowledgements h2 { font-size: 15px; font-weight: 500; text-transform: none; letter-spacing: 0; }
+.dataset-acknowledgements p { color: var(--muted); font-size: 13px; line-height: 1.7; }
+.dataset-acknowledgements a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Keep the research-use headings in sentence case across landing pages. */
+.counterstrike-page #dataset-works-title,
+.counterstrike-page #works-using-this-dataset {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -.02em;
+  text-transform: none;
+  color: var(--fg);
+}
+
+/* Only the submission invitation is boxed, not the heading or whole section. */
+.counterstrike-page .dataset-works .works-callout {
+  display: inline-block;
+  max-width: 100%;
+  padding: 12px 16px;
+  border: 2px dotted var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface-muted);
+}
+.counterstrike-page .dataset-works h2,
+.counterstrike-page .dataset-works h3 { margin: 0 0 10px; }
+.counterstrike-page .dataset-works p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.counterstrike-page .dataset-works .works-empty { color: var(--faint); }

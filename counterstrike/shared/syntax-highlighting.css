@@ -1,0 +1,34 @@
+/* Dark-theme syntax colors for Pygments-tagged snippets and source viewers.
+   The scoped selectors override the site's neutral prose/theme token rules. */
+body.counterstrike-page :is(pre, .infra-source-lines) {
+  --syntax-text: #e6edf3;
+  --syntax-keyword: #ff8d9c;
+  --syntax-string: #a5d6ff;
+  --syntax-function: #d2a8ff;
+  --syntax-number: #79c0ff;
+  --syntax-module: #ffa657;
+  --syntax-comment: #8b949e;
+}
+body.counterstrike-page :is(pre, .infra-source-lines) :is(.k, .kd, .kn, .kr, .ow) {
+  color: var(--syntax-keyword);
+  font-weight: 600;
+}
+body.counterstrike-page :is(pre, .infra-source-lines) :is(.s, .sa, .sb, .sc, .dl, .sd, .s1, .s2, .se, .sh, .si, .sr, .ss, .sx, .code-name) {
+  color: var(--syntax-string);
+}
+body.counterstrike-page :is(pre, .infra-source-lines) :is(.nf, .fm, .nc, .nd, .ne) {
+  color: var(--syntax-function);
+}
+body.counterstrike-page :is(pre, .infra-source-lines) :is(.m, .mb, .mf, .mh, .mi, .il, .mo, .kc, .nb, .bp, .kt, .code-type) {
+  color: var(--syntax-number);
+}
+body.counterstrike-page :is(pre, .infra-source-lines) :is(.nn, .na, .nt, .nl) {
+  color: var(--syntax-module);
+}
+body.counterstrike-page :is(pre, .infra-source-lines) :is(.c, .ch, .cm, .cp, .cpf, .c1, .cs, .code-comment) {
+  color: var(--syntax-comment);
+  font-weight: 400;
+}
+body.counterstrike-page :is(pre, .infra-source-lines) :is(.n, .p, .o) {
+  color: var(--syntax-text);
+}

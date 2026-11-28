@@ -1,0 +1,36 @@
+.rendering-page .index-header { padding-bottom: 38px; }
+.rendering-eyebrow { margin-bottom: 16px; color: var(--muted); font-size: 12px; }
+.render-progress-panel { max-width: 760px; margin-bottom: 42px; padding: 28px 0; border-block: 1px solid var(--border); }
+.pipeline-stage + .pipeline-stage { margin-top: 24px; }
+.pipeline-stage-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-bottom: 10px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.pipeline-stage-heading h2 { margin: 0; font-size: inherit; font-weight: 400; letter-spacing: 0; text-transform: none; color: inherit; }
+.pipeline-stage-current { padding: 24px 0; border-block: 1px solid var(--border); }
+.pipeline-stage-complete .render-progress-bar { color: var(--cs-line-strong); }
+.pipeline-stage-complete .render-progress-bar::-webkit-progress-value { background: var(--cs-line-strong); }
+.pipeline-stage-complete .render-progress-bar::-moz-progress-bar { background: var(--cs-line-strong); }
+.pipeline-stage-pending .pipeline-stage-heading { color: var(--faint); }
+.render-progress-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+.render-progress-heading h2 { margin: 0; color: var(--fg); font-size: 15px; letter-spacing: 0; text-transform: none; font-weight: 400; }
+.render-progress-percent { font-size: 42px; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.render-progress-percent > span { margin-left: 3px; color: var(--muted); font-size: 20px; }
+.render-progress-bar { display: block; appearance: none; -webkit-appearance: none; width: 100%; height: 8px; border: 0; border-radius: 2px; overflow: hidden; background: var(--surface-muted); color: var(--cs-blue-label); }
+.render-progress-bar::-webkit-progress-bar { background: var(--surface-muted); }
+.render-progress-bar::-webkit-progress-value { background: var(--cs-blue-label); }
+.render-progress-bar::-moz-progress-bar { background: var(--cs-blue-label); }
+.render-progress-track { position: relative; overflow: hidden; border-radius: 2px; }
+.render-progress-shimmer { position: absolute; inset: 0 auto 0 0; width: 35%; overflow: hidden; pointer-events: none; }
+.render-progress-shimmer::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 55%) 50%, transparent 80%); transform: translateX(-100%); animation: render-sweep 2.8s ease-in-out infinite; }
+@keyframes render-sweep { 0% { transform: translateX(-100%); } 75%, 100% { transform: translateX(100%); } }
+.render-activity { display: flex; align-items: center; gap: 16px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); }
+.render-activity-label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+.render-ellipsis { display: inline-flex; gap: 1px; margin-left: -6px; }
+.render-activity-trace { display: flex; align-items: center; gap: 3px; height: 24px; }
+.render-activity-trace i { display: block; width: 3px; height: 100%; border-radius: 1px; background: var(--cs-blue-label); transform: scaleY(var(--level)); opacity: .7; animation: render-activity 1.8s ease-in-out var(--delay) infinite alternate; }
+@keyframes render-activity { from { transform: scaleY(calc(var(--level) * .3)); opacity: .3; } to { transform: scaleY(var(--level)); opacity: .85; } }
+.render-activity-caption { margin-left: auto; color: var(--faint); font-size: 11px; }
+@media (max-width: 520px) { .render-activity { flex-wrap: wrap; gap: 12px; }.render-activity-caption { width: 100%; margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .render-progress-shimmer { display: none; }.render-activity-trace i, .render-ellipsis i { animation: none; } }
+.render-progress-totals { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; color: var(--muted); font-size: 13px; }
+.render-progress-totals strong { color: var(--fg); font-weight: 500; }
+.render-progress-remaining { margin: 9px 0 0; color: var(--muted); font-size: 12px; }
+.render-progress-note { margin: 24px 0 0; color: var(--faint); font-size: 11px; }

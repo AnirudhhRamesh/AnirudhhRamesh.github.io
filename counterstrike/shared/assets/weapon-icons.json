@@ -1,0 +1,262 @@
+{
+  "1": {
+    "src": "weapons/1.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/deagle.svg"
+  },
+  "2": {
+    "src": "weapons/2.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/elite.svg"
+  },
+  "3": {
+    "src": "weapons/3.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/fiveseven.svg"
+  },
+  "4": {
+    "src": "weapons/4.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/glock.svg"
+  },
+  "7": {
+    "src": "weapons/7.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/ak47.svg"
+  },
+  "8": {
+    "src": "weapons/8.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/aug.svg"
+  },
+  "9": {
+    "src": "weapons/9.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/awp.svg"
+  },
+  "10": {
+    "src": "weapons/10.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/famas.svg"
+  },
+  "11": {
+    "src": "weapons/11.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/g3sg1.svg"
+  },
+  "13": {
+    "src": "weapons/13.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/galilar.svg"
+  },
+  "14": {
+    "src": "weapons/14.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/m249.svg"
+  },
+  "16": {
+    "src": "weapons/16.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/m4a1.svg"
+  },
+  "17": {
+    "src": "weapons/17.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/mac10.svg"
+  },
+  "19": {
+    "src": "weapons/19.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/p90.svg"
+  },
+  "23": {
+    "src": "weapons/23.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/mp5sd.svg"
+  },
+  "24": {
+    "src": "weapons/24.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/ump45.svg"
+  },
+  "25": {
+    "src": "weapons/25.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/xm1014.svg"
+  },
+  "26": {
+    "src": "weapons/26.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/bizon.svg"
+  },
+  "27": {
+    "src": "weapons/27.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/mag7.svg"
+  },
+  "28": {
+    "src": "weapons/28.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/negev.svg"
+  },
+  "29": {
+    "src": "weapons/29.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/sawedoff.svg"
+  },
+  "30": {
+    "src": "weapons/30.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/tec9.svg"
+  },
+  "31": {
+    "src": "weapons/31.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/taser.svg"
+  },
+  "32": {
+    "src": "weapons/32.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/hkp2000.svg"
+  },
+  "33": {
+    "src": "weapons/33.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/mp7.svg"
+  },
+  "34": {
+    "src": "weapons/34.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/mp9.svg"
+  },
+  "35": {
+    "src": "weapons/35.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/nova.svg"
+  },
+  "36": {
+    "src": "weapons/36.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/p250.svg"
+  },
+  "38": {
+    "src": "weapons/38.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/scar20.svg"
+  },
+  "39": {
+    "src": "weapons/39.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/sg556.svg"
+  },
+  "40": {
+    "src": "weapons/40.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/ssg08.svg"
+  },
+  "42": {
+    "src": "weapons/42.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife.svg"
+  },
+  "43": {
+    "src": "weapons/43.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/flashbang.svg"
+  },
+  "44": {
+    "src": "weapons/44.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/hegrenade.svg"
+  },
+  "45": {
+    "src": "weapons/45.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/smokegrenade.svg"
+  },
+  "46": {
+    "src": "weapons/46.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/molotov.svg"
+  },
+  "47": {
+    "src": "weapons/47.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/decoy.svg"
+  },
+  "48": {
+    "src": "weapons/48.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/incgrenade.svg"
+  },
+  "49": {
+    "src": "weapons/49.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/c4.svg"
+  },
+  "59": {
+    "src": "weapons/59.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_t.svg"
+  },
+  "60": {
+    "src": "weapons/60.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/m4a1_silencer.svg"
+  },
+  "61": {
+    "src": "weapons/61.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/usp_silencer.svg"
+  },
+  "63": {
+    "src": "weapons/63.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/cz75a.svg"
+  },
+  "64": {
+    "src": "weapons/64.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/revolver.svg"
+  },
+  "500": {
+    "src": "weapons/500.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/bayonet.svg"
+  },
+  "503": {
+    "src": "weapons/503.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_css.svg"
+  },
+  "505": {
+    "src": "weapons/505.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_flip.svg"
+  },
+  "506": {
+    "src": "weapons/506.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_gut.svg"
+  },
+  "507": {
+    "src": "weapons/507.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_karambit.svg"
+  },
+  "508": {
+    "src": "weapons/508.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_m9_bayonet.svg"
+  },
+  "509": {
+    "src": "weapons/509.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_tactical.svg"
+  },
+  "512": {
+    "src": "weapons/512.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_falchion.svg"
+  },
+  "514": {
+    "src": "weapons/514.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_survival_bowie.svg"
+  },
+  "515": {
+    "src": "weapons/515.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_butterfly.svg"
+  },
+  "516": {
+    "src": "weapons/516.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_push.svg"
+  },
+  "517": {
+    "src": "weapons/517.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_cord.svg"
+  },
+  "518": {
+    "src": "weapons/518.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_canis.svg"
+  },
+  "519": {
+    "src": "weapons/519.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_ursus.svg"
+  },
+  "520": {
+    "src": "weapons/520.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_gypsy_jackknife.svg"
+  },
+  "521": {
+    "src": "weapons/521.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_outdoor.svg"
+  },
+  "522": {
+    "src": "weapons/522.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_stiletto.svg"
+  },
+  "523": {
+    "src": "weapons/523.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_widowmaker.svg"
+  },
+  "525": {
+    "src": "weapons/525.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_skeleton.svg"
+  },
+  "526": {
+    "src": "weapons/526.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/knife_kukri.svg"
+  },
+  "defuser": {
+    "src": "weapons/defuser.svg",
+    "source": "https://raw.githubusercontent.com/Juknum/counter-strike-icons/main/cs2/panorama/images/icons/equipment/defuser.svg"
+  }
+}

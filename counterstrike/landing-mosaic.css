@@ -3,6 +3,15 @@
 .counterstrike-page .landing[data-mosaic-landing] .landing-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .zoom-mosaic-surface { position: absolute; inset: 0; overflow: hidden; background: var(--cs-charcoal); }
 .zoom-mosaic-surface canvas { display: block; width: 100%; height: 100%; }
+.zoom-mosaic-loop { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.zoom-mosaic-loop video { display: block; width: 100%; height: 100%; }
+.zoom-mosaic-loop::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(90deg, #000 0 var(--gap-x), transparent var(--gap-x) calc(var(--cell) - var(--gap-x)), #000 calc(var(--cell) - var(--gap-x)) var(--cell)),
+    repeating-linear-gradient(0deg, #000 0 var(--gap-y), transparent var(--gap-y) calc(var(--cell) - var(--gap-y)), #000 calc(var(--cell) - var(--gap-y)) var(--cell));
+}
+.zoom-mosaic-loop[data-playing] { opacity: 1; }
 .zoom-featured { position: absolute; left: 0; top: 0; max-width: none; object-fit: cover; will-change: transform; }
 .zoom-mosaic-surface[role="button"][aria-disabled="false"] { cursor: zoom-in; }
 .zoom-mosaic-surface:focus-visible { outline: 3px solid var(--border); outline-offset: -3px; }

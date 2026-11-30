@@ -417,22 +417,23 @@ async function openClip(hit, button) {
         for (const name of ['masks', 'boxes']) if (overlays[name].enabled) requestLayer(name);
         if (video.requestVideoFrameCallback) hudFrame = video.requestVideoFrameCallback(drawHUDFrame);
       }
-      if (hit.preview) {
-        const observer = new IntersectionObserver(([entry]) => {
-          if (!entry.isIntersecting || signal.aborted) return;
-          observer.disconnect();
-          video.play().catch(() => {});
-        });
-        observer.observe(video);
-        signal.addEventListener('abort', () => observer.disconnect(), {once:true});
-      } else {
-        video.play().catch(() => {});
-      }
+      video.play().catch(() => {});
     };
-    video.src = src;
-    video.playbackRate = speeds[speedIndex];
-    previewStatus.textContent = '';
-    updateClipDownload();
+    function loadVideo() {
+      video.src = src;
+      video.playbackRate = speeds[speedIndex];
+      previewStatus.textContent = '';
+      updateClipDownload();
+    }
+    if (hit.preview) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting || signal.aborted) return;
+        observer.disconnect();
+        loadVideo();
+      });
+      observer.observe(preview);
+      signal.addEventListener('abort', () => observer.disconnect(), {once:true});
+    } else loadVideo();
   }
   if (hit.preview) {
     playPreview(siteVideo(hit.preview.url), hit.preview);

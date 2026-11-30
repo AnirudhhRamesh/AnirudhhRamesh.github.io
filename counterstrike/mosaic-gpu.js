@@ -25,6 +25,7 @@ uniform float whiteout;
 uniform float renderedCells;
 uniform float activity;
 uniform float activityTime;
+uniform float compactGrid;
 vec2 gapCoverage(vec2 local, vec2 cellSize, vec2 border) {
   vec2 distanceToEdge = min(local, 1. - local) * cellSize;
   vec2 halfGap = border * cellSize * .5;
@@ -53,7 +54,12 @@ void main() {
   local = clamp((local - border * .5) / (1. - border), 0., 1.);
   float index = floor(texture2D(layoutTexture, (mapCell + .5) / layoutSize).r * 255. + .5);
   vec2 tile = vec2(mod(index, 16.), floor(index / 16.));
-  vec2 tilePixels = atlasSize / vec2(16., 12.);
+  vec2 atlasGrid = vec2(16., 12.);
+  if (compactGrid > 0.) {
+    atlasGrid = vec2(compactGrid);
+    tile = cell + floor(atlasGrid * .5);
+  }
+  vec2 tilePixels = atlasSize / atlasGrid;
   float aspect = cellSize.x / cellSize.y;
   float sourceAspect = tilePixels.x / tilePixels.y;
   vec2 crop = min(vec2(1.), vec2(aspect / sourceAspect, sourceAspect / aspect));
@@ -74,7 +80,7 @@ void main() {
   gl_FragColor = vec4(mix(color, background, 1. - (1. - coverage.x) * (1. - coverage.y)), 1.);
 }`;
 
-export function createMosaicGPU(canvas, journey, background = journey ? [1,1,1] : [0,0,0], centered = false) {
+export function createMosaicGPU(canvas, journey, background = journey ? [1,1,1] : [0,0,0], centered = false, compactGrid = 0) {
   const gl = canvas.getContext('webgl', {alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance'});
   if (!gl) return null;
   const mapping = centered ? RELEASE_LAYOUT : journey ? JOURNEY_LAYOUT : CENTER_LAYOUT;
@@ -117,6 +123,7 @@ export function createMosaicGPU(canvas, journey, background = journey ? [1,1,1] 
     gl.uniform2f(locations.layoutSize, mapping.columns, mapping.rows); gl.uniform1f(locations.journey, centered ? 2 : journey ? 1 : 0);
     gl.uniform3f(locations.gapStyle, journey ? JOURNEY_GAP.min : 0, journey ? JOURNEY_GAP.max : 3, journey ? JOURNEY_GAP.fraction : .04);
     gl.uniform3f(locations.backgroundColor, ...background);
+    gl.uniform1f(gl.getUniformLocation(program, 'compactGrid'), compactGrid);
     gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
     residentSource = null; residentFrame = null; sourceWidth = 0; sourceHeight = 0;
   }

@@ -14,9 +14,9 @@
   <link rel="stylesheet" href="viewer.css?v=responsive-charts">
   <link rel="stylesheet" href="feature-icons.css?v=clearer-layers">
   <script type="module" src="../index.js?v=recorded-inputs"></script>
-  <script type="module" src="viewer.js?v=responsive-charts"></script>
-  <script type="module" src="dataset-search.js?v=direct-search"></script>
-  <script type="module" src="feature-icons.js?v=cdn-media"></script>
+  <script type="module" src="viewer.js?v=visible-playback"></script>
+  <script type="module" src="dataset-search.js?v=visible-playback"></script>
+  <script type="module" src="feature-icons.js?v=visible-playback"></script>
 </head>
 <body class="counterstrike-page project-index dataset-release-page">
   <div class="project-shell">
@@ -28,7 +28,7 @@
       </a>
     </nav>
     <main>
-      <video class="dataset-opener" autoplay muted loop playsinline
+      <video class="dataset-opener" muted loop playsinline preload="none"
         src="https://d139mm4b1v05x9.cloudfront.net/releases/cs-1k-v0/v1/site-media/counterstrike/dataset/data/segment-01-thumbnail-earlier.mp4" disablepictureinpicture aria-label="CounterStrike dataset film"></video>
       <header class="viewer-heading">
         <h1 id="viewer-title">CounterStrike-1K</h1>

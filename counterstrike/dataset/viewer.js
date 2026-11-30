@@ -653,8 +653,29 @@ function renderMatches(map = mapFilter) {
 
 function playBundled(clip, name, autoplay = true) {
   showPreview(clip, name);
-  if (autoplay) video.play().catch(() => {});
+  resumeRoundVideo = autoplay;
+  updateRoundPlayback();
 }
+
+let roundInView = false;
+let resumeRoundVideo = false;
+function updateRoundPlayback() {
+  if (!preview || nativePlayer) return;
+  if (roundInView && !document.hidden) {
+    if (resumeRoundVideo) {
+      resumeRoundVideo = false;
+      video.play().catch(() => {});
+    }
+  } else if (!video.paused && video.muted && !cloudLayers?.selected) {
+    resumeRoundVideo = true;
+    video.pause();
+  }
+}
+new IntersectionObserver(([entry]) => {
+  roundInView = entry.isIntersecting;
+  updateRoundPlayback();
+}).observe(roundStage);
+document.addEventListener('visibilitychange', updateRoundPlayback);
 
 async function chooseRound(index, {fullPOVs = false, startTime = 0, autoplay = true, deferUntilVisible = false} = {}) {
   initialRoundObserver?.disconnect();
@@ -817,6 +838,7 @@ function recoverPreview(clip) {
 }
 
 function showPreview(clip, label, message = clip ? loadingPreview : label) {
+  resumeRoundVideo = false;
   clearTimeout(previewTimer);
   if (frameRequest != null) video.cancelVideoFrameCallback(frameRequest);
   nativePlayer?.dispose();
@@ -901,6 +923,7 @@ function setPlaybackButton(playing) {
 }
 
 function togglePlayback() {
+  resumeRoundVideo = false;
   if (nativePlayer) {
     if (nativePlayer.playing) nativePlayer.pause();
     else nativePlayer.play();

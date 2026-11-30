@@ -2,7 +2,19 @@ import {releaseMetadata} from './release-metadata.js';
 import {siteVideo} from '../shared/site-media.js';
 
 const gallery = document.querySelector('.feature-icons');
+const opener = document.querySelector('.dataset-opener');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let openerVisible = false;
+function updateOpener() {
+  if (openerVisible && !document.hidden) {
+    if (opener.paused) opener.play().catch(() => {});
+  } else opener.pause();
+}
+new IntersectionObserver(([entry]) => {
+  openerVisible = entry.isIntersecting;
+  updateOpener();
+}).observe(opener);
+document.addEventListener('visibilitychange', updateOpener);
 const maps = ['Ancient', 'Anubis', 'Cache', 'Dust II', 'Inferno', 'Mirage', 'Nuke', 'Overpass'];
 const mapPlacements = [
   [17, 20, 27, 15], [51, 16, 73, 19], [84, 24, 30, 33],
@@ -97,19 +109,21 @@ function createAtlas(stage, sources, columns, labels, mapStack = false) {
   return playing => {
     if (playing) {
       if (!video.hasAttribute('src')) video.src = siteVideo(sources.video);
-      video.play().catch(() => {});
+      if (video.paused) video.play().catch(() => {});
     } else {
       video.pause();
     }
   };
 }
 
-const playMaps = createAtlas(gallery.querySelector('[data-feature-maps]'), {
+const mapStage = gallery.querySelector('[data-feature-maps]');
+const povStage = gallery.querySelector('[data-feature-povs]');
+const playMaps = createAtlas(mapStage, {
   poster: 'data/feature-maps.webp',
   video: 'data/feature-maps.mp4',
 }, 4, maps, true);
 
-const playPovs = createAtlas(gallery.querySelector('[data-feature-povs]'), {
+const playPovs = createAtlas(povStage, {
   poster: 'data/feature-povs.webp',
   video: 'data/feature-povs.mp4',
   firstTick: 8429,
@@ -163,7 +177,6 @@ showHours(totalHours);
 let hoursElapsed = 0;
 let previousFrame;
 let hoursAnimation;
-let hoursInView = false;
 const hoursDuration = 2900;
 
 function tickHours(now) {
@@ -175,37 +188,41 @@ function tickHours(now) {
   else hours.setAttribute('data-complete', '');
 }
 
-let inView = false;
+const hoursCard = hours.closest('figure');
+const modalityCard = modalityVideo.closest('figure');
+const mapCard = mapStage.closest('figure');
+const povCard = povStage.closest('figure');
+const visible = new Set();
 
 function updatePlayback() {
-  const playing = inView && !reducedMotion.matches && !document.hidden;
+  const motion = !reducedMotion.matches && !document.hidden;
+  const playing = motion && visible.has(gallery);
   if (playing) gallery.setAttribute('data-started', '');
   gallery.toggleAttribute('data-playing', playing);
-  if (playing) {
+  if (motion && visible.has(modalityCard)) {
     if (!modalityVideo.hasAttribute('src')) modalityVideo.src = siteVideo(modalityVideo.dataset.src);
-    modalityVideo.play().catch(() => {});
+    if (modalityVideo.paused) modalityVideo.play().catch(() => {});
   } else {
     modalityVideo.pause();
   }
-  playMaps(playing);
-  playPovs(playing);
+  playMaps(motion && visible.has(mapCard));
+  playPovs(motion && visible.has(povCard));
 
   cancelAnimationFrame(hoursAnimation);
   previousFrame = undefined;
   if (reducedMotion.matches) showHours(totalHours);
-  else if (playing && hoursInView && hoursElapsed < hoursDuration) hoursAnimation = requestAnimationFrame(tickHours);
+  else if (motion && visible.has(hoursCard) && hoursElapsed < hoursDuration) hoursAnimation = requestAnimationFrame(tickHours);
   else if (hoursElapsed >= hoursDuration) showHours(totalHours);
 }
 
 const observer = new IntersectionObserver(entries => {
   for (const entry of entries) {
-    if (entry.target === gallery) inView = entry.isIntersecting;
-    else hoursInView = entry.isIntersecting;
+    if (entry.isIntersecting) visible.add(entry.target);
+    else visible.delete(entry.target);
   }
   updatePlayback();
-}, {threshold: .15});
-observer.observe(gallery);
-observer.observe(hours.closest('figure'));
+});
+for (const element of [gallery, modalityCard, mapCard, povCard, hoursCard]) observer.observe(element);
 reducedMotion.addEventListener('change', updatePlayback);
 document.addEventListener('visibilitychange', updatePlayback);
 updatePlayback();

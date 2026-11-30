@@ -54,12 +54,16 @@ export function attachLandingIntro(surface, video, reduced, elapsedTime, onFinis
       titleShown = true;
       document.dispatchEvent(new Event('landing-title-shown'));
     }
-    frame = requestAnimationFrame(update);
+    if (video.ended) frame = requestAnimationFrame(update);
   }
 
   const options = {signal: events.signal};
   video.addEventListener('error', finish, options);
+  video.addEventListener('ended', update, options);
   reduced.addEventListener('change', finish, options);
+  window.addEventListener('resize', () => {
+    if (!video.ended) update();
+  }, options);
   window.addEventListener('hashchange', finish, options);
   window.addEventListener('scroll', pinTop, {...options, passive: true});
   window.addEventListener('keydown', event => {

@@ -12,7 +12,8 @@
     repeating-linear-gradient(0deg, #000 0 var(--gap-y), transparent var(--gap-y) calc(var(--cell) - var(--gap-y)), #000 calc(var(--cell) - var(--gap-y)) var(--cell));
 }
 .zoom-mosaic-loop[data-playing] { opacity: 1; }
-.zoom-featured { position: absolute; left: 0; top: 0; max-width: none; object-fit: cover; will-change: transform; }
+.zoom-featured-wrap { position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none; }
+.zoom-featured { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .zoom-mosaic-surface[role="button"][aria-disabled="false"] { cursor: zoom-in; }
 .zoom-mosaic-surface:focus-visible { outline: 3px solid var(--border); outline-offset: -3px; }
 .mosaic-preview { position: fixed; z-index: 1000; max-width: calc(100vw - 24px); background: var(--cs-charcoal); color: var(--fg); box-shadow: 0 8px 24px #00000044; font: 12px/1.5 Arial, sans-serif; }
@@ -42,27 +43,6 @@
   .dataset-home .journey-visual { max-width: clamp(300px, calc((100svh - 510px) * 16 / 9), 760px); }
 }
 .dataset-home [data-center-journey] .zoom-mosaic-surface { background: #000; }
-html:has(.dataset-home.dataset-intro) { overflow: hidden; overflow-anchor: none; }
-.dataset-intro::before {
-  content: ''; position: fixed; inset: 0; z-index: 20;
-  background: var(--cs-black); opacity: var(--intro-veil, 1);
-}
-.dataset-intro .journey-visual { overflow: visible; z-index: 22; }
-.dataset-intro .zoom-mosaic-surface { transform-origin: top left; }
-.dataset-intro .research-sidebar {
-  z-index: 21;
-  transform: translateX(calc(-105% * var(--intro-veil, 1)));
-}
-.dataset-intro .index-header {
-  position: relative; z-index: 23;
-  opacity: var(--intro-title-opacity, 0);
-  transform: translate(var(--intro-title-x, 0px), var(--intro-title-y, 0px));
-}
-.dataset-intro .dataset-subsets {
-  position: relative; z-index: 21;
-  opacity: calc(1 - var(--intro-veil, 1));
-  transform: translateY(calc(120px * var(--intro-veil, 1)));
-}
 .journey-current {
   position: absolute; z-index: 2; left: 9px; bottom: 9px; pointer-events: none;
   padding: 3px 7px; border: 1px solid #52616c; border-radius: 3px;

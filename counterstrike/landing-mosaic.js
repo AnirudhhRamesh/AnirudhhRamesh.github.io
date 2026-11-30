@@ -1,7 +1,6 @@
 import {attachMosaicPreview} from './mosaic-preview.js';
 import {mosaicClipIndex,mosaicGap,coreReleaseCell} from './mosaic-layout.js';
 import {createMosaicGPU} from './mosaic-gpu.js?v=compact-mosaic';
-import {attachLandingIntro, TITLE_SLIDE_START} from './landing-intro.js?v=stable-playback';
 import {siteVideo} from './shared/site-media.js';
 
 // One high-quality atlas of unique clips animates the clean mosaic. The hover preview owns the HUD.
@@ -13,51 +12,12 @@ import {smoothJourney, zoomJourney as zoomBetween, TENTH_K, ONE_K as oneK, TEN_K
 const GRID_FADE_MS = 1050;
 const STAGE_LABELS = {'01k': 'CS-Recon', '1k': 'CS-1K', '10k': 'CS-10K', '25k': 'CS-25K'};
 const MAX_ZOOM_FRAME_MS = 50;
-const INTRO_SEEN = 'counterstrike-25k-intro-seen';
-const INTRO_CACHE_READY = 'counterstrike-25k-intro-cache-ready';
-const INTRO_CACHE_URL = new URL('landing-intro.js?intro-cache', import.meta.url);
+const FILM_TITLE_SLIDE_START = CENTER_TITLE_MS - 880;
 
 async function bufferedVideo(url, timeout, priority) {
   const response = await fetch(url, {priority, signal: AbortSignal.timeout(timeout)});
   if (!response.ok) throw Error('Preview video unavailable');
   return URL.createObjectURL(await response.blob());
-}
-
-function hasSeenIntro() {
-  try {
-    return sessionStorage.getItem(INTRO_SEEN) === '1';
-  } catch {
-    return false;
-  }
-}
-
-async function introCacheWasCleared(reload) {
-  let primed;
-  try {
-    primed = sessionStorage.getItem(INTRO_CACHE_READY) === '1';
-  } catch {
-    return false;
-  }
-  if (!reload && primed) return false;
-
-  const cached = () => fetch(INTRO_CACHE_URL, {cache: 'only-if-cached', mode: 'same-origin'})
-    .then(response => response.ok, () => false);
-
-  // Give the marker its own URL so loading the page's modules cannot refill it.
-  try {
-    if (await cached()) {
-      if (!primed) sessionStorage.setItem(INTRO_CACHE_READY, '1');
-      return false;
-    }
-    const response = await fetch(INTRO_CACHE_URL, {cache: 'reload'});
-    if (!response.ok) return false;
-    await response.arrayBuffer();
-    if (!await cached()) return false;
-    sessionStorage.setItem(INTRO_CACHE_READY, '1');
-    return reload && primed;
-  } catch {
-    return false;
-  }
 }
 
 for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-dataset-journey]')) {
@@ -70,15 +30,11 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
   const featuredDataset = journey ? '1k' : baseDataset;
   const filmCapture = new URLSearchParams(location.search).has('filmCapture');
   const compactGrid = oneKRelease && centered && !filmCapture ? ONE_K_STAGES[0].columns : 0;
-  const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
-  const seenIntro = centered && !filmCapture && hasSeenIntro();
-  const clearedIntroCache = centered && !filmCapture && !location.hash && await introCacheWasCleared(reload);
-  const returning = seenIntro && !reload;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const surface = scene.querySelector('.zoom-mosaic-surface');
   surface.dataset.previewDataset = baseDataset;
   surface.dataset.mixedDatasets = String(mixedDatasets);
   const stage = scene.querySelector(journey ? '.journey-frame' : '.landing-stage');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let canvas = document.createElement('canvas');
   const gpu = createMosaicGPU(canvas, journey, centered ? [0, 0, 0] : [3/255,7/255,9/255], centered, compactGrid);
   if (!gpu) canvas = document.createElement('canvas');
@@ -104,7 +60,10 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
   mosaicVideo.playsInline = true;
   mosaicVideo.preload = 'none';
   const mosaicURL = mediaURL(baseDataset, compactGrid ? 'mosaic-1k.mp4' : 'mosaic-clean.mp4');
-  const openerURL = siteVideo(compactGrid ? 'media/segment-01-web.mp4' : 'media/segment-01.mp4?v=before-turn', import.meta.url);
+  const webOpener = video.canPlayType('video/mp4; codecs="av01.0.05M.08"')
+    ? 'segment-01-sharp-av1.mp4' : 'segment-01-web.mp4';
+  const openerFile = compactGrid ? webOpener : 'segment-01.mp4?v=before-turn';
+  const openerURL = siteVideo(`media/${openerFile}`, import.meta.url);
   const mosaicLoop = compactGrid ? document.createElement('div') : null;
   if (mosaicLoop) {
     mosaicLoop.className = 'zoom-mosaic-loop';
@@ -142,11 +101,11 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
   let displayWidth = 1;
   let paintedFrames = 0;
   const totalDuration = oneKRelease ? ONE_K_JOURNEY_MS : centered ? CENTER_JOURNEY_MS : duration + revealDuration;
-  let elapsed = returning ? totalDuration : 0;
+  let elapsed = 0;
   let startedAt = null;
   let lastZoomFrame = 0;
-  let playing = !returning;
-  let openerFinished = !centered || returning;
+  let playing = true;
+  let openerFinished = !centered;
   let openerTimeout = null;
   let openerRequested = false;
   let gridFadeStart = null;
@@ -154,10 +113,6 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
   const scaleMarkers = [...scene.querySelectorAll('[data-scale-mark]')]
     .filter(marker => !filmCapture || marker.dataset.scaleMark !== '01k');
   const readMore = centered ? document.querySelector('.dataset-read-more') : null;
-  const intro = centered && !filmCapture && !returning && (!reload || clearedIntroCache)
-    ? attachLandingIntro(surface, video, reduced, elapsedTime, playback)
-    : null;
-
   function setPreviewReady(ready) {
     if (surface.dataset.previewReady === String(ready)) return;
     surface.dataset.previewReady = String(ready);
@@ -176,7 +131,7 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
 
   function startClock() {
     if (!openerFinished) return;
-    if (!filmCapture && journey && playing && (visible || intro?.active) && (atlasReady || centered) && (centered || video.readyState >= 2) && !document.hidden && !reduced.matches && startedAt === null && elapsed < totalDuration) startedAt = performance.now();
+    if (!filmCapture && journey && playing && visible && (atlasReady || centered) && (centered || video.readyState >= 2) && !document.hidden && !reduced.matches && startedAt === null && elapsed < totalDuration) startedAt = performance.now();
   }
 
   function playFeatured() {
@@ -184,6 +139,7 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
     if (compactGrid && !openerRequested) {
       openerRequested = true;
       bufferedVideo(openerURL, 12000, 'high').then(src => {
+        if (openerFinished) return URL.revokeObjectURL(src);
         video.src = src;
         playback();
       }, () => finishOpener(true));
@@ -259,7 +215,7 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
     frameRequest = null;
     if (holdTimer !== null) clearTimeout(holdTimer);
     holdTimer = null;
-    if ((!visible && !intro?.active) || document.hidden) return;
+    if (!visible || document.hidden) return;
     startClock();
     advanceZoomClock();
     const value = progress();
@@ -274,12 +230,12 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
     let mosaicOpacity = 1;
     if (centered) {
       const elapsed = elapsedTime();
-      featured.hidden = reduced.matches || elapsed >= TITLE_SLIDE_START;
-      const showGrid = elapsed >= CENTER_TITLE_MS && !intro?.active;
+      featured.hidden = reduced.matches || (filmCapture ? elapsed >= FILM_TITLE_SLIDE_START : openerFinished);
+      const showGrid = elapsed >= CENTER_TITLE_MS;
       const ready = atlasReady || liveMosaic;
       if (showGrid && ready && gridFadeStart === null) gridFadeStart = performance.now();
       const fadeTime = filmCapture ? elapsed - CENTER_TITLE_MS : performance.now() - gridFadeStart;
-      mosaicOpacity = reduced.matches || returning ? 1 : showGrid && ready ? smoothJourney(fadeTime / GRID_FADE_MS) : 0;
+      mosaicOpacity = reduced.matches ? 1 : showGrid && ready ? smoothJourney(fadeTime / GRID_FADE_MS) : 0;
       canvas.style.opacity = mosaicOpacity;
       if (!filmCapture && showGrid && ready && mosaicOpacity < 1) schedule();
     }
@@ -408,13 +364,13 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
   }
 
   function schedule() {
-    if ((visible || intro?.active) && !document.hidden && frameRequest === null) frameRequest = requestAnimationFrame(draw);
+    if (visible && !document.hidden && frameRequest === null) frameRequest = requestAnimationFrame(draw);
   }
 
   function playback() {
     if (holdTimer !== null) clearTimeout(holdTimer);
     holdTimer = null;
-    if ((!visible && !intro?.active) || document.hidden) {
+    if (!visible || document.hidden) {
       if (journey) stopClock();
       clearTimeout(openerTimeout);
       openerTimeout = null;
@@ -467,17 +423,9 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
     clearTimeout(openerTimeout);
     if (skipped) {
       video.pause();
-      intro?.finish();
       featured.hidden = true;
     }
-    if (!filmCapture) {
-      try {
-        sessionStorage.setItem(INTRO_SEEN, '1');
-      } catch {
-        // The animation still works with storage disabled.
-      }
-      if (!intro?.active) elapsed = CENTER_TITLE_MS;
-    }
+    if (!filmCapture) elapsed = CENTER_TITLE_MS;
     playback();
   }
   if (centered) {
@@ -498,14 +446,9 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
     if (!filmCapture) window.addEventListener('pageshow', event => {
       if (event.persisted) playback();
     });
-    if (returning) {
-      featured.hidden = true;
-    } else {
-      if (!compactGrid) {
-        video.src = openerURL;
-        video.preload = 'metadata';
-      }
-      if (intro?.active) playback();
+    if (!compactGrid) {
+      video.src = openerURL;
+      video.preload = 'metadata';
     }
   } else fetch(new URL(`cs${featuredDataset}/data/mosaic-previews.json`, import.meta.url))
     .then(response => { if (!response.ok) throw Error('Preview catalog unavailable'); return response.json(); })

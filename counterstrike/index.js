@@ -103,11 +103,9 @@ function tracePublicationBorder() {
 
 if (publicationTag) {
   window.setTimeout(() => {
-    if (document.body.classList.contains('dataset-intro')) return;
     if (publicationTag.classList.contains('viewer-venue')) tracePublicationBorder();
     else celebratePublication();
   }, 550);
-  document.addEventListener('landing-title-shown', tracePublicationBorder, {once: true});
   publicationTag.addEventListener('pointerenter', celebratePublication);
   publicationTag.addEventListener('focus', celebratePublication);
   reducedMotion.addEventListener('change', () => {

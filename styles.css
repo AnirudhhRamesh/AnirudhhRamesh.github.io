@@ -154,6 +154,58 @@ ul.list-disc > li:last-child {
   color: var(--link);
 }
 
+.portfolio-projects {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.portfolio-project-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(4.5rem, 22vw, 9.5rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--badge-border);
+  border-radius: 8px;
+  background: var(--card-bg);
+}
+
+.portfolio-project-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+.portfolio-project-card:hover,
+.portfolio-project-card:focus-within {
+  border-color: var(--faint);
+}
+
+.portfolio-project-title {
+  color: inherit;
+}
+
+.portfolio-project-title:hover {
+  text-decoration: none;
+}
+
+.portfolio-project-title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}
+
+.portfolio-project-card .badge {
+  position: relative;
+  z-index: 1;
+}
+
 /* Badges */
 .badge {
   display: inline-block;
@@ -187,6 +239,22 @@ ul.list-disc > li:last-child {
   font-weight: 600 !important;
   text-transform: none !important;
   letter-spacing: 0 !important;
+}
+
+@media (min-width: 540px) {
+  .about-highlights {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .about-highlights .list-disc > li:first-child {
+    padding-top: 0;
+  }
+}
+
+.book-list {
+  color: var(--muted);
 }
 
 /* White title variant */

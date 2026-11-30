@@ -11,7 +11,7 @@
 
       <header class="page-header">
         <h1>Arnie Ramesh</h1>
-        <p class="meta">23. MSc CS @ ETH Zürich (Aug 2026). Born in Brussels.</p>
+        <p class="meta">MSc CS @ ETH Zürich. Born in Brussels.</p>
         <p class="links">
           <a href="https://x.com/arnie_hacker">X</a><span class="sep">·</span>
           <a href="mailto:anirudhh.ramesh@gmail.com">Email</a><span class="sep">·</span>
@@ -20,12 +20,19 @@
         </p>
       </header>
 
-      <section aria-labelledby="writing">
-        <h2 id="writing">Writing</h2>
-        <ul class="writing-list">
-          <li>
-            <a href="blog/how-i-think-about-world-models.html">coming soon.</a>
-            <span class="writing-date">Apr 2026</span>
+      <section aria-labelledby="projects">
+        <h2 id="projects">Projects</h2>
+        <ul class="portfolio-projects">
+          <li class="portfolio-project-card">
+            <video class="portfolio-project-preview" width="320" height="180" muted loop playsinline preload="none" aria-hidden="true"
+              poster="counterstrike/media/portfolio-thumbnail.jpg" src="counterstrike/media/portfolio-thumbnail.mp4"></video>
+            <div>
+              <div class="item-head">
+                <strong><a class="portfolio-project-title" href="counterstrike/">CounterStrike-25K</a></strong>
+                <a class="badge badge-highlight" href="https://openreview.net/forum?id=FsEoZwUHsR">NeurIPS E&amp;D 2026</a>
+              </div>
+              <p class="description">Professional Counter-Strike 2 gameplay with 10 synchronized player views and frame-aligned controls and game state for action and world modeling.</p>
+            </div>
           </li>
         </ul>
       </section>
@@ -33,37 +40,30 @@
       <hr class="section-divider" />
       <h2 class="about-label">About me</h2>
 
-      <section aria-labelledby="hardest-thing">
-        <h2 id="hardest-thing" class="h2-white">Hardest thing I've done</h2>
-        <p class="hardest-note">
-          I worked full-time at Apple, completed 28 credits at ETH Zürich (~a full semester),
-          went to gym 4× a week and organized the Zurich OpenAI Robotics Hack (where I fundraised
-          ~$30K in commitments in 1 week). This required working 12–14 hours every single day for 3 months.
-        </p>
-      </section>
+      <div class="about-highlights">
+        <section aria-labelledby="hardest-thing">
+          <h2 id="hardest-thing" class="h2-white">Things I’m proud of</h2>
+          <p class="hardest-note">
+            I worked full-time at Apple, completed 28 credits at ETH Zürich (~a full semester),
+            went to gym 4× a week and organized the Zurich OpenAI Robotics Hack (where I fundraised
+            ~$30K in commitments in 1 week). This required working 12–14 hours every single day for 3 months.
+          </p>
+        </section>
 
-      <section aria-label="Current project">
-        <h2>Current Project</h2>
-        <ul class="list-disc">
-          <li>
-            <div class="item-head">
-              <strong>CS:GO world models</strong>
-            </div>
-            <p class="description">
-              I worked on robotics in Oct 2025; it confused me why VLAs use a VLM backbone.
-              Thus, I started working on world models after my exams. Iterating on robots is very slow
-              (requires real-world deployment), so I use CS:GO as my environment.
-              I'm scraping game state (<code>.dem</code>) from FaceIt Pro matches,
-              rendering gameplay, and training action-conditioned video diffusion /
-              inverse dynamics / V-JEPA-style models.
-              Updates on my <a href="https://x.com/arnie_hacker">X</a>.
-            </p>
-          </li>
-        </ul>
-      </section>
+        <section aria-labelledby="books">
+          <h2 id="books" class="h2-white">Books</h2>
+          <ul class="list-disc book-list">
+            <li>The Singapore Story: Memoirs of Lee Kuan Yew</li>
+            <li>From Third World to First: The Singapore Story, 1965–2000</li>
+            <li>Energy and Civilization: A History</li>
+          </ul>
+        </section>
+      </div>
+
+      <hr class="section-divider" />
 
       <section aria-labelledby="past-tech-projects">
-        <h2 id="past-tech-projects">Technical projects</h2>
+        <h2 id="past-tech-projects">Side projects</h2>
         <ul class="list-disc">
           <li>
             <div class="item-head">
@@ -99,7 +99,7 @@
               <span class="badge">Mar–May 2025 · Cork</span>
             </div>
             <p class="description">
-              Built an HTML editor for PMs to localize software update information.
+              Built an interface for PMs to localize software update information.
               Integrated LLMs to automate the localization workflow. During n&amp;w, completed 28 ETH credits,
               organized the Zurich Robotics Hack with OpenAI, went to gym 4×/week.
             </p>
@@ -159,7 +159,7 @@
           <li>
             <div class="item-head">
               <strong>Zurich builds</strong>
-              <span class="item-links">· <a href="https://x.com/arnie_hacker/status/1926354034648072581?s=20">OpenAI Robotics Hack</a></span>
+              <span class="item-links">· <a href="https://x.com/arnie_hacker/status/1926354034648072581?s=20">OpenAI Robotics Hack</a> · <a href="https://www.linkedin.com/feed/update/urn:li:activity:7383414741874167808/">NVIDIA Simulation Hack</a></span>
             </div>
             <p class="description">
               Organized Europe's most talent-dense robotics hack — researchers (Lucas Beyer, Marc Pollefeys, Marco Hutter),
@@ -170,7 +170,7 @@
           <li>
             <div class="item-head">
               <strong>Ambitious × Driven</strong>
-              <span class="item-links">· <a href="https://www.ambitiousxdriven.com">Site</a></span>
+              <span class="item-links">· <a href="https://www.ambitiousxdriven.com">Blog</a></span>
             </div>
             <p class="description">
               Podcast interviewing exceptional ETH Zürich &amp; EPFL students to normalize ambition — ~1.8K subscribers.
@@ -225,29 +225,18 @@
             <li class="description">Organized the annual school festival as the youngest general manager (~5,000 attendees); youngest VP and president of my school student council.</li>
             <li class="description">Grew a following of ~20K on LinkedIn; quit in Feb 2026 after realizing most people actually building the future are on X.</li>
           </ul>
-          <p class="details-label"><strong>Project backlog</strong> — projects I'd like to build eventually.</p>
-          <ul class="list-disc">
-            <li>
-              <div class="item-head"><strong>Real-time digital avatars</strong></div>
-              <p class="description">
-                Collect 3D data using two iPhones with genlock; fit a Gaussian Avatar (SMPL-X + Gaussians on vertices);
-                train a diffusion transformer conditioned on audio for face + body motion.
-                Found digital avatars a bit dystopian, so I didn't proceed — but the tech is very cool.
-              </p>
-            </li>
-            <li>
-              <div class="item-head"><strong>Large-scale 3D Gaussian Splatting</strong></div>
-              <p class="description">
-                Scale hierarchical 3DGS with a retrieval-optimized "3DGS database" enabling out-of-core streaming
-                (world-scale 3DGS, multi-client serving). DJI &amp; others beat me to it.
-              </p>
-            </li>
-          </ul>
         </details>
       </section>
 
-      <footer class="footer">Last updated Apr 2026.</footer>
+      <footer class="footer">Last updated Nov 2026.</footer>
 
     </div>
+    <script>
+      const preview = document.querySelector('.portfolio-project-preview');
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        preview.muted = true;
+        preview.play().catch(() => {});
+      }
+    </script>
   </body>
 </html>

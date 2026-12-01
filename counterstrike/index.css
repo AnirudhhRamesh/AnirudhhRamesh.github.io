@@ -71,7 +71,7 @@
 @media (prefers-reduced-motion: reduce) { .publication-spark { display: none; } }
 .index-publication .publication-tag { color: var(--cs-blue-label); text-decoration: none; }
 .publication-arrow { display: inline-block; margin-left: 4px; vertical-align: -1px; }
-.index-publication .publication-tag:hover { color: var(--cs-blue-label); text-decoration: underline; text-underline-offset: 3px; }
+.index-publication a.publication-tag:hover { color: var(--cs-blue-label); text-decoration: underline; text-underline-offset: 3px; }
 .publication-tag .publication-arrow { margin-left: 0; }
 .counterstrike-page .index-publication .project-links { gap: 6px; }
 .counterstrike-page .index-publication .project-links a { padding: 5px 9px; }

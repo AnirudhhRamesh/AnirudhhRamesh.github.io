@@ -65,6 +65,9 @@
 .viewer-heading .project-links { justify-content: center; margin-top: 10px; }
 .viewer-heading .project-links a:hover { text-decoration: none; }
 .viewer-heading .project-links .viewer-venue {
+  padding: 7px 13px;
+  border-radius: 3px;
+  font-size: 12px;
   border-color: var(--cs-blue);
   background: var(--accent-soft);
   color: var(--cs-blue-label);

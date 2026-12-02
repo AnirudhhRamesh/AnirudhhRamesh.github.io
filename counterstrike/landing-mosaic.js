@@ -10,7 +10,7 @@ const mediaURL = (dataset, name) => dataset === '1k'
 import {smoothJourney, zoomJourney as zoomBetween, TENTH_K, ONE_K as oneK, TEN_K as tenK, JOURNEY_DURATION as duration, REVEAL_DURATION as revealDuration, journeyViewAt, CENTER_STAGES, CENTER_TITLE_MS, CENTER_JOURNEY_MS, centerJourneyAt, ONE_K_JOURNEY_MS, ONE_K_STAGES, oneKJourneyAt} from './mosaic-journey.js';
 
 const GRID_FADE_MS = 1050;
-const STAGE_LABELS = {'01k': 'CS-Recon', '1k': 'CS-1K', '10k': 'CS-10K', '25k': 'CS-25K'};
+const STAGE_LABELS = {'01k': 'CounterStrike-0.1K', '1k': 'CS-1K', '10k': 'CS-10K', '25k': 'CS-25K'};
 const MAX_ZOOM_FRAME_MS = 50;
 const FILM_TITLE_SLIDE_START = CENTER_TITLE_MS - 880;
 

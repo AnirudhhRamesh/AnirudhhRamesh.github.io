@@ -6,8 +6,8 @@ import {CloudRoundLayers} from './cloud-round-layers.js?v=pov-audio-sync';
 import {releaseRoundEvents, releaseRoundUtility, renderEventTracks} from './event-timeline.js?v=event-lead-in';
 import {createTimelineZoom} from './timeline-zoom.js?v=round-controls';
 import {createMatchPicker} from './match-picker.js?v=round-skeleton';
-import {createTrajectoryReveal} from './trajectory-reveal.js?v=nuke-floors';
-import {createMapAreas} from './map-areas.js?v=heatmap-crossfade';
+import {createTrajectoryReveal} from './trajectory-reveal.js?v=tiny-nuke-floors';
+import {createMapAreas} from './map-areas.js?v=tiny-heatmap-crossfade';
 import {createFeaturePoses} from './feature-poses.js?v=clearer-layers';
 
 const viewer = document.querySelector('.release-viewer');
@@ -29,7 +29,15 @@ const cloudPilot = api && localOptions.get('preview') !== 'legacy'
   : Promise.resolve(null);
 const releasePreviewBase = 'https://d139mm4b1v05x9.cloudfront.net/releases/cs-1k-v0/v1/';
 const releasePreviewMatches = new Map();
-const subset = '1k';
+const requestedSubset = new URLSearchParams(location.search).get('subset');
+const tiny = requestedSubset === 'tiny' || (requestedSubset == null && location.hash === '#tiny');
+const subset = tiny ? 'tiny' : '1k';
+for (const link of document.querySelectorAll('[data-viewer-subset]')) {
+  if (link.dataset.viewerSubset === subset) link.setAttribute('aria-current', 'page');
+  else link.removeAttribute('aria-current');
+}
+document.getElementById('tiny').hidden = !tiny;
+select('release-totals').setAttribute('aria-label', tiny ? 'CounterStrike-Tiny totals' : 'CS-1K release totals');
 const pageSize = 48;
 async function readJSON(path) {
   const response = await fetch(path);
@@ -188,7 +196,7 @@ function setPressed(node, value) {
 
 function renderOverview(release) {
   const totals = [
-    ['POV-hours', formatHours(release.pov_seconds)],
+    ['POV-hours', tiny ? (release.pov_seconds / 3600).toFixed(2) : formatHours(release.pov_seconds)],
     ['Matches', number.format(release.matches.length)],
     ['Rounds', number.format(release.rounds)],
     ['Clips', number.format(release.clips)],
@@ -437,13 +445,14 @@ function renderCoverageMaps(maps, totalSeconds, releaseHash) {
   const nuke = maps.find(([name]) => name === 'de_nuke')?.[1];
   let floor = 'upper';
   const layout = stage.closest('.viewer-minimap-layout');
-  const areas = createMapAreas(select('map-areas'), select('map-area-preview'), releaseHash);
-  const animation = createTrajectoryReveal(select('minimap-trajectories'), minimap, releaseHash, areas);
-  const imagePath = map => `data/coverage/${map}.webp?v=hotspots`;
+  const prefix = tiny ? 'tiny-' : '';
+  const areas = createMapAreas(select('map-areas'), select('map-area-preview'), releaseHash, prefix);
+  const animation = createTrajectoryReveal(select('minimap-trajectories'), minimap, releaseHash, areas, prefix);
+  const imagePath = map => `data/coverage/${prefix}${map}.webp?v=hotspots`;
   const assetMap = (map, level = floor) => map === 'de_nuke' && nuke?.floors ? `${map}-${level}` : map;
   const coveredArea = maps.reduce((total, [, info]) => total + info.covered_area, 0);
   const navigationArea = maps.reduce((total, [, info]) => total + info.navigation_area, 0);
-  const allCoverage = coveredArea / navigationArea * 100;
+  const allCoverage = tiny ? maps[0][1].coverage_percent : coveredArea / navigationArea * 100;
   gallery.replaceChildren(...maps.map(([map]) => {
     const tile = element('div');
     const image = element('img');
@@ -537,6 +546,7 @@ function renderCoverageMaps(maps, totalSeconds, releaseHash) {
     for (const button of mapButtons) setPressed(button, button.dataset.map === (map ?? 'all'));
     previewCoverage(map);
   };
+  if (tiny) mapFilter = maps[0][0];
   showMapSelection(mapFilter);
 }
 
@@ -1063,7 +1073,7 @@ select('low-bandwidth').onclick = () => {
 async function updateStatus(id) {
   if (id !== generation || !api) return;
   try {
-    const query = new URLSearchParams({release:subset});
+    const query = new URLSearchParams({release:tiny ? 'recon' : subset});
     const response = await fetch(`${api}/api/viewer-matches?${query}`, {signal: AbortSignal.timeout(8000)});
     if (!response.ok) throw new Error('Dashboard unavailable');
     const status = await response.json();
@@ -1091,7 +1101,8 @@ async function loadViewer() {
   showPreview(null, '');
   try {
     const [release, matchRounds, pilot] = await Promise.all([
-      releaseMetadata, readJSON('data/match-rounds.json').catch(() => null), cloudPilot,
+      tiny ? readJSON('data/coverage/release-tiny.json') : releaseMetadata,
+      readJSON('data/match-rounds.json').catch(() => null), cloudPilot,
     ]);
     if (id !== generation) return;
     data = {

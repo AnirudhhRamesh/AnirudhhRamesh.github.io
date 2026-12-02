@@ -72,7 +72,7 @@ function areaVisits(players, areaAt, hold) {
   return [...visits.values()].sort((a, b) => a.time - b.time);
 }
 
-export function createTrajectoryReveal(canvas, heatmap, releaseHash, areas) {
+export function createTrajectoryReveal(canvas, heatmap, releaseHash, areas, prefix = '') {
   const context = canvas.getContext('2d');
   const size = canvas.width;
   const makeLayer = () => {
@@ -101,7 +101,7 @@ export function createTrajectoryReveal(canvas, heatmap, releaseHash, areas) {
       const files = Promise.all([
         loadImage(`data/coverage/${map}-outline.webp`),
         loadImage(heatmapUrl),
-        fetch(`data/coverage/${map}-paths.json?v=team-spawns`).then(response => {
+        fetch(`data/coverage/${prefix}${map}-paths.json?v=team-spawns`).then(response => {
           if (!response.ok) throw new Error('Trajectories unavailable');
           return response.json();
         }),

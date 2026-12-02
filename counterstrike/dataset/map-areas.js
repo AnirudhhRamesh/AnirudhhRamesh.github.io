@@ -19,7 +19,7 @@ function ease(progress) {
   return t * t * (3 - 2 * t);
 }
 
-export function createMapAreas(panel, popup, releaseHash) {
+export function createMapAreas(panel, popup, releaseHash, prefix = '') {
   const stage = panel.querySelector('[data-area-stage]');
   const canvas = stage.querySelector('canvas');
   const context = canvas.getContext('2d');
@@ -235,7 +235,7 @@ export function createMapAreas(panel, popup, releaseHash) {
       if (!cache.has(map)) {
         cache.set(map, Promise.all([
           loadOutline(map),
-          fetch(`data/coverage/${map}-areas.json`).then(response => {
+          fetch(`data/coverage/${prefix}${map}-areas.json`).then(response => {
             if (!response.ok) throw new Error('Map areas unavailable');
             return response.json();
           }),

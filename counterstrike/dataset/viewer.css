@@ -692,3 +692,11 @@
   .dataset-search-form { grid-template-columns: 20px minmax(0, 1fr); gap: 4px 10px; padding: 8px 10px; }
   .dataset-search-form button { grid-column: 2; justify-self: end; }
 }
+
+.viewer-subset-links, .viewer-tiny-details { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+.viewer-subset-links a { border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 12px; }
+.viewer-subset-links a[aria-current] { border-color: #89adc4; background: #111b22; color: #c7e7fc; }
+.viewer-subset-links a:hover { text-decoration: none; border-color: #89adc4; }
+.viewer-tiny-size { margin-left: 4px; padding: 2px 5px; border-radius: 4px; background: #233749; color: #dbeeff; font-size: 10px; white-space: nowrap; }
+.viewer-tiny-details { font-size: 12px; }
+.viewer-tiny-details[hidden] { display: none; }

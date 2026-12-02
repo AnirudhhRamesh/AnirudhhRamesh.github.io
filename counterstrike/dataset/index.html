@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="../index.css?v=centered-byline">
   <link rel="stylesheet" href="../landing-mosaic.css">
   <link rel="stylesheet" href="../shared/syntax-highlighting.css">
-  <link rel="stylesheet" href="viewer.css?v=responsive-charts">
+  <link rel="stylesheet" href="viewer.css?v=tiny">
   <link rel="stylesheet" href="feature-icons.css?v=clearer-layers">
   <script type="module" src="../index.js?v=recorded-inputs"></script>
-  <script type="module" src="viewer.js?v=visible-playback"></script>
+  <script type="module" src="viewer.js?v=tiny"></script>
   <script type="module" src="dataset-search.js?v=visible-playback"></script>
   <script type="module" src="feature-icons.js?v=visible-playback"></script>
 </head>
@@ -186,7 +186,15 @@ sample = <span class="nf">next</span>(<span class="nf">iter</span>(dataset))
       <section class="release-viewer" aria-labelledby="viewer-overview-title">
         <section class="viewer-overview" aria-labelledby="viewer-overview-title">
           <h2 id="viewer-overview-title" class="dataset-section-heading">Dataset Viewer</h2>
+          <nav class="viewer-subset-links" aria-label="Dataset subsets">
+            <a href="?subset=1k#viewer-overview-title" data-viewer-subset="1k" aria-current="page">CounterStrike-1K</a>
+            <a href="?subset=tiny#tiny" data-viewer-subset="tiny">CounterStrike-Tiny <span class="viewer-tiny-size" title="I've added a tiny subset to make it easier for researchers to mess around with the data :)">20 GB</span></a>
+          </nav>
           <dl class="viewer-release-totals" data-release-totals aria-label="CS-1K release totals"></dl>
+          <div id="tiny" class="viewer-tiny-details" hidden>
+            <span>Train 9.99 h · Val 1.23 h · Test 1.26 h</span>
+            <a href="data/counterstrike-tiny.zip" download>Download manifests</a>
+          </div>
           <div class="viewer-stats" data-release-stats hidden>
             <section class="viewer-stat viewer-stat-weapons" aria-labelledby="viewer-weapons-title">
               <header>

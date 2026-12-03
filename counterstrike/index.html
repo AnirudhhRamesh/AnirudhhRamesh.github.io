@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A large-scale, 10-POV, ground-truth action+state annotated world &amp; action modelling dataset from professional CounterStrike-2 gameplay.">
-  <title>CounterStrike-1K</title>
+  <meta name="description" content="A large-scale, 10-POV, ground-truth action+state annotated world &amp; action modelling dataset from professional CounterStrike-2 gameplay on Dust II.">
+  <title>CounterStrike-10K</title>
   <link rel="preconnect" href="https://d139mm4b1v05x9.cloudfront.net" crossorigin>
-  <link rel="preload" as="image" href="cs1k/media/mosaic-1k.webp">
+  <link rel="preload" as="image" href="cs10k/media/mosaic-opener.webp" crossorigin>
+  <link rel="preload" as="image" href="cs10k/media/mosaic-stages.webp?v=wide-10k" fetchpriority="low">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="index.css?v=compact-mobile">
-  <link rel="stylesheet" href="landing-mosaic.css?v=inline-opener">
-  <script type="module" src="landing-mosaic.js?v=release-01k"></script>
+  <link rel="stylesheet" href="index.css?v=sidebar-datasets">
+  <link rel="stylesheet" href="landing-mosaic.css?v=smooth-grid">
+  <script type="module" src="landing-mosaic.js?v=smooth-grid"></script>
   <script type="module" src="index.js?v=inline-opener"></script>
 
 
@@ -20,8 +21,11 @@
   <aside class="research-sidebar" aria-label="Research sections">
     <a class="research-brand" href="./" aria-label="CounterStrike-Research"><span>CounterStrike</span><span class="research-brand-detail">Research</span></a>
     <div class="research-sections">
-      <nav class="research-nav" aria-label="Main navigation">
-        <a href="#dataset" aria-current="page">CounterStrike-1K</a>
+      <nav class="research-nav" aria-labelledby="research-datasets">
+        <h2 class="research-nav-heading" id="research-datasets">Datasets</h2>
+        <a href="dataset/#0.1k">CounterStrike-0.1K</a>
+        <a href="dataset/#1k">CounterStrike-1K</a>
+        <a href="dataset/#10k">CounterStrike-10K</a>
       </nav>
       <span data-iteration-only class="research-nav-pending" aria-disabled="true">Coming soon</span>
     </div>
@@ -44,20 +48,26 @@
             <a href="https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset">Dataset</a>
           </div>
         </div>
-        <h1>CounterStrike-1K</h1>
-        <p class="index-description">A large-scale, 10-POV, ground-truth action+state annotated world &amp; action modelling dataset from professional CounterStrike-2 gameplay.</p>
+        <h1>CounterStrike-10K</h1>
+        <p class="index-description">A large-scale, 10-POV, ground-truth action+state annotated world &amp; action modelling dataset from professional CounterStrike-2 gameplay on Dust II.</p>
         <div class="index-meta">
           <p class="index-byline"><a href="../">Anirudhh Ramesh<sup>*</sup></a></p>
         </div>
         <p class="index-affiliation-note">* completed while student at <a href="https://ethz.ch/en.html">ETH Zürich</a></p>
       </header>
-      <section class="dataset-journey" data-dataset-journey="1k" data-center-journey aria-label="Dataset scale">
+      <section class="dataset-journey" data-dataset-journey="10k" data-center-journey aria-label="Dataset scale">
         <div class="journey-frame">
           <div class="journey-visual">
-            <div class="zoom-mosaic-surface" aria-label="Centered release mosaic" role="img">
-              <span class="journey-current" data-stage-label hidden>CS-1K</span>
+            <div class="zoom-mosaic-surface" aria-label="Gameplay mosaic" role="img">
+              <span class="journey-scale-tag" data-stage-tag hidden></span>
             </div>
           </div>
+          <nav class="dataset-stops journey-rail" aria-label="Dataset scale milestones">
+            <a class="dataset-stop" data-journey-release="0.1k" href="dataset/#0.1k"><span class="dataset-stop-label">CounterStrike-0.1K</span></a>
+            <a class="dataset-stop" data-journey-release="1k" href="dataset/#1k"><span class="dataset-stop-label">CounterStrike-1K</span></a>
+            <a class="dataset-stop" data-journey-release="10k" href="dataset/#10k" aria-current="step"><span class="dataset-stop-label">CounterStrike-10K</span></a>
+            <span class="dataset-stop-indicator" aria-hidden="true"></span>
+          </nav>
         </div>
       </section>
       <a class="dataset-read-more" id="dataset-modalities" href="dataset/">Read more<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2 5h6M5.5 2.5 8 5 5.5 7.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></a>

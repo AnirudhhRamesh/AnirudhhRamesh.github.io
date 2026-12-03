@@ -2,14 +2,18 @@ import {readRecords} from './npy.js';
 import {drawVideoHUD, rosterAtTick, HUD_WIDTH, HUD_HEIGHT} from './video-hud.js';
 const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./input-overlay.css',import.meta.url);document.head.append(style);
 const assets={icons:{},clocks:{}};
-const radarReady=new Promise(resolve=>{const image=new Image();image.onload=()=>{assets.radar=image;resolve()};image.onerror=resolve;image.src=new URL('assets/de_dust2.png',import.meta.url)});
-const clocksReady=fetch(new URL('assets/round-clocks.json',import.meta.url)).then(response=>{if(!response.ok)throw Error('Round clocks unavailable');return response.json()}).then(clocks=>{assets.clocks=clocks}).catch(error=>console.warn('HUD clocks:',error));
-const ready=(async()=>{
- const faces=await Promise.all([500,600].map(async weight=>{const font=new FontFace('Rajdhani',`url(${new URL(`assets/fonts/Rajdhani-${weight===500?'Medium':'SemiBold'}.ttf`,import.meta.url)})`,{weight:String(weight)});await font.load();document.fonts.add(font)}));
- await clocksReady;
- const response=await fetch(new URL('assets/weapon-icons.json',import.meta.url));if(!response.ok)throw Error('Weapon icons unavailable');
- const index=await response.json();await Promise.all(Object.entries(index).map(([id,item])=>new Promise(resolve=>{const image=new Image();image.onload=()=>{assets.icons[id]=image;resolve()};image.onerror=resolve;image.src=new URL(`assets/${item.src}`,import.meta.url)})));
-})().catch(error=>console.warn('HUD assets:',error));
+let radarReady,clocksReady,ready;
+function ensureAssets(){
+ if(ready)return;
+ radarReady=new Promise(resolve=>{const image=new Image();image.onload=()=>{assets.radar=image;resolve()};image.onerror=resolve;image.src=new URL('assets/de_dust2.webp',import.meta.url)});
+ clocksReady=fetch(new URL('assets/round-clocks.json',import.meta.url)).then(response=>{if(!response.ok)throw Error('Round clocks unavailable');return response.json()}).then(clocks=>{assets.clocks=clocks}).catch(error=>console.warn('HUD clocks:',error));
+ ready=(async()=>{
+  await Promise.all([500,600].map(async weight=>{const font=new FontFace('Rajdhani',`url(${new URL(`assets/fonts/Rajdhani-${weight===500?'Medium':'SemiBold'}.woff2`,import.meta.url)}) format("woff2")`,{weight:String(weight)});await font.load();document.fonts.add(font)}));
+  await clocksReady;
+  const response=await fetch(new URL('assets/weapon-icons.json',import.meta.url));if(!response.ok)throw Error('Weapon icons unavailable');
+  const index=await response.json();await Promise.all(Object.entries(index).map(([id,item])=>new Promise(resolve=>{const image=new Image();image.onload=()=>{assets.icons[id]=image;resolve()};image.onerror=resolve;image.src=new URL(`assets/${item.src}`,import.meta.url)})));
+ })().catch(error=>console.warn('HUD assets:',error));
+}
 const rosterRequests=new Map();
 function loadRoster(path){
  if(!rosterRequests.has(path))rosterRequests.set(path,fetch(new URL('../cs10k/'+path,import.meta.url)).then(response=>{if(!response.ok)throw Error('Roster unavailable');return response.json()}).catch(error=>{rosterRequests.delete(path);throw error}));
@@ -20,11 +24,17 @@ export class InputOverlay extends HTMLElement {
   if(this.canvas)return;
   this.setAttribute('aria-label','Recorded controls, weapon selection, health, armor, ten-player roster, inventory, ammunition, scores, minimap and available player annotations');
   this.canvas=document.createElement('canvas');this.canvas.width=HUD_WIDTH;this.canvas.height=HUD_HEIGHT;this.append(this.canvas);this.context=this.canvas.getContext('2d');
-  radarReady.then(()=>{if(this.lastUpdate)this.draw()});
-  this.selections=[];clocksReady.then(()=>{if(this.lastUpdate)this.draw()});ready.then(()=>{if(this.lastUpdate)this.draw()});
+  this.selections=[];
  }
  update(action,state={},options={}){
-  this.connectedCallback();const tick=state.tick??action.tick??0;
+  this.connectedCallback();
+  if(!this.assetsBound){
+   this.assetsBound=true;ensureAssets();
+   radarReady.then(()=>{if(this.lastUpdate)this.draw()});
+   clocksReady.then(()=>{if(this.lastUpdate)this.draw()});
+   ready.then(()=>{if(this.lastUpdate)this.draw()});
+  }
+  const tick=state.tick??action.tick??0;
   const identity=`${options.sampleKey??''}:${options.pov??''}:${options.round??''}`;
   if(this.identity!==identity||tick<this.lastTick){this.selections=[];this.identity=identity}
   const target=options.intent??action.weapon_select,selectionTick=options.selectionTick??tick;

@@ -2,7 +2,7 @@ import {releaseRoundEvents, releaseRoundUtility, renderEventTracks, timelineName
 import {createTimelineZoom} from './timeline-zoom.js?v=smooth-timeline';
 import {drawVideoHUD, weaponName} from '../shared/video-hud.js';
 import {requestPublicSearch} from './public-search.js?v=direct';
-import {siteVideo} from '../shared/site-media.js';
+import {loadRelease, releaseOrder, releases} from './release-metadata.js?v=release-01k';
 
 const panel = document.querySelector('#dataset-search');
 const form = panel.querySelector('form');
@@ -43,9 +43,14 @@ const tracks = [...timeline.querySelectorAll('[data-event-track]')];
 const elapsed = preview.querySelector('[data-search-time]');
 const audio = preview.querySelector('[data-search-audio]');
 const fullscreen = preview.querySelector('[data-search-fullscreen]');
-const api = ['localhost', '127.0.0.1'].includes(location.hostname) ? `http://${location.hostname}:18991` : null;
-const release = fetch('data/coverage/release-1k.json').then(response => response.json()).catch(() => null);
-const releaseRounds = release.then(data => new Map(data?.matches.map(([id, , rounds]) => [id, new Set(rounds)])));
+const api = ['localhost', '127.0.0.1'].includes(location.hostname) ? `http://${location.hostname}:18993` : null;
+const searchOrder = ['tiny', ...releaseOrder];
+const membership = new Map();
+const subsetPicker = panel.querySelector('[data-search-subsets]');
+const subsetCheckboxes = new Map();
+let selectedSubsets = new Set(searchOrder);
+let lastPlan;
+let queryQueue = Promise.resolve();
 let searchRequest, clipRequest;
 let hudData, hudFrame;
 let selectedClip;
@@ -57,7 +62,7 @@ const overlays = {
 const speeds = [1, 1.5, 2, 3, 4, .5];
 let speedIndex = 0;
 let weaponNames = {};
-release.then(data => { weaponNames = data?.weapon_names ?? {}; });
+loadRelease('1k').then(data => { weaponNames = data.weapon_names; }).catch(() => {});
 const tickRate = 64;
 let markerData;
 const timelineZoom = createTimelineZoom(playback, {
@@ -68,7 +73,7 @@ const timelineZoom = createTimelineZoom(playback, {
 });
 
 function togglePlayback() {
-  if (playback.hidden) return;
+  if (playback.inert) return;
   if (video.paused) video.play().catch(() => {});
   else video.pause();
 }
@@ -224,13 +229,13 @@ function mapName(map) {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
-async function request(path, params, signal, text) {
-  const timeout = path === 'event-preview' ? 20000 : 100000;
+async function request(path, params, signal, payload) {
+  const timeout = path === 'event-preview' ? 20000 : 240000;
   const options = {};
-  if (text) {
+  if (payload) {
     options.method = 'POST';
     options.headers = {'Content-Type':'application/json'};
-    options.body = JSON.stringify({text});
+    options.body = JSON.stringify(payload);
   }
   const suffix = params ? '?' + params : '';
   const route = `/api/${path}${suffix}`;
@@ -252,6 +257,16 @@ async function waitForPreview(hit, signal, layer) {
     await new Promise(resolve => setTimeout(resolve, attempt < 3 ? 350 : 1250));
   }
   throw new Error(layer ? 'Overlay unavailable' : 'Clip preparation timed out. Select the result to retry.');
+}
+
+function requestQuery(path, params, signal, payload) {
+  // A superseded query can finish on the server before the next scope starts.
+  const pending = queryQueue.then(() => {
+    signal.throwIfAborted();
+    return request(path, params, AbortSignal.timeout(240000), payload);
+  });
+  queryQueue = pending.catch(() => {});
+  return pending;
 }
 
 function syncLayerControls() {
@@ -304,9 +319,9 @@ async function requestLayer(name) {
 
 function clearPreview() {
   clipRequest?.abort();
-  preview.hidden = true;
-  download.hidden = true;
-  playback.hidden = true;
+  previewStatus.textContent = '';
+  download.inert = true;
+  playback.inert = true;
   markerData = null;
   hudData = null;
   selectedClip = null;
@@ -364,7 +379,7 @@ function momentName(moment) {
 }
 
 function showDownloadProgress(label, percent) {
-  download.hidden = false;
+  download.inert = false;
   if (percent) downloadBar.value = percent;
   else downloadBar.removeAttribute('value');
   downloadText.textContent = label;
@@ -377,9 +392,9 @@ function updateClipDownload() {
   const percent = Number.isFinite(video.duration) && video.duration > 0
     ? Math.min(100, Math.floor(bufferedSeconds / video.duration * 100))
     : 0;
-  download.hidden = Boolean(video.error) || video.ended || percent === 100
+  download.inert = Boolean(video.error) || video.ended || percent === 100
     || (video.readyState >= video.HAVE_FUTURE_DATA && video.networkState !== video.NETWORK_LOADING);
-  if (download.hidden) return;
+  if (download.inert) return;
   showDownloadProgress(percent > 0 ? `Buffered ${percent}%` : 'Downloading clip…', percent);
 }
 
@@ -388,13 +403,11 @@ async function openClip(hit, button) {
   clipRequest = new AbortController();
   const signal = clipRequest.signal;
   for (const item of results.children) item.setAttribute('aria-pressed', String(item === button));
-  preview.hidden = false;
-  previewStatus.textContent = '';
   downloadBar.setAttribute('aria-label', 'Clip buffer');
   video.preload = hit.preview ? 'auto' : 'metadata';
   video.onerror = () => {
-    playback.hidden = true;
-    download.hidden = true;
+    playback.inert = true;
+    download.inert = true;
     previewStatus.textContent = 'Playback unavailable';
   };
   function playPreview(src, media) {
@@ -406,7 +419,7 @@ async function openClip(hit, button) {
       timelineZoom.setDuration(video.duration);
       updateTimeline();
       updatePlayButton();
-      playback.hidden = false;
+      playback.inert = false;
       timelineZoom.update(video.currentTime, true);
       loadMarkers(hit, media, signal);
       if (media.actions && media.states && context) {
@@ -436,7 +449,7 @@ async function openClip(hit, button) {
     } else loadVideo();
   }
   if (hit.preview) {
-    playPreview(siteVideo(hit.preview.url), hit.preview);
+    playPreview(new URL(hit.preview.url, import.meta.url).href, hit.preview);
     return;
   }
 
@@ -455,7 +468,7 @@ async function openClip(hit, button) {
     playPreview(new URL(media.url, media.apiOrigin).href, media);
   } catch (error) {
     if (!signal.aborted) {
-      download.hidden = true;
+      download.inert = true;
       previewStatus.textContent = error.name === 'TimeoutError'
         ? 'Clip preparation timed out. Select the result to retry.'
         : error.message;
@@ -463,17 +476,6 @@ async function openClip(hit, button) {
   } finally {
     clearInterval(elapsedTimer);
   }
-}
-
-function resetResults() {
-  searchRequest?.abort();
-  clearPreview();
-  results.replaceChildren();
-  details.hidden = true;
-  details.open = false;
-  queryCode.textContent = '';
-  status.textContent = '';
-  submit.disabled = false;
 }
 
 function showRawQuery(sql, params) {
@@ -496,70 +498,171 @@ function isCachedExample(text) {
   return text.trim().toLowerCase().replace(/\s+/g, ' ') === input.defaultValue.toLowerCase();
 }
 
-async function search(text, savedFilters) {
-  resetResults();
+function renderResults(response, hits) {
+  showRawQuery(response.sql, response.params);
+  details.inert = false;
+  status.textContent = hits.length ? '' : 'No results in the selected subsets';
+  results.replaceChildren(...hits.map(hit => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-pressed', 'false');
+    const title = document.createElement('strong');
+    title.textContent = `${mapName(hit.map)} · R${hit.round_idx} · P${String(hit.pov).padStart(2, '0')}`;
+    const detail = document.createElement('small');
+    detail.textContent = hit.event === 'plant_two_kills'
+      ? `Plant → two kills · ${((hit.second_kill_tick - hit.plant_tick) / 64).toFixed(1)}s`
+      : hit.moments ? hit.moments.map(momentName).join(' → ')
+      : hit.match_id + ' · tick ' + hit.tick.toLocaleString();
+    const scope = document.createElement('small');
+    scope.textContent = hit.subsets.map(subset => releases[subset].name.replace('CounterStrike-', 'CS-')).join(' · ');
+    button.append(title, detail, scope);
+    const weapon = response.filters?.held_weapon ?? (hit.held_weapon_id === 1 ? 'deagle' : 'Weapon');
+    const weaponName = weapon.charAt(0).toUpperCase() + weapon.slice(1);
+    button.onclick = () => openResult(hit, button, weaponName);
+    return button;
+  }));
+  if (results.firstElementChild) results.firstElementChild.click();
+  else {
+    clearPreview();
+    moments.hidden = true;
+  }
+}
+
+function roundsFor(subset) {
+  if (!membership.has(subset)) {
+    membership.set(subset, loadRelease(subset).then(release =>
+      new Map(release.matches.map(([match, , rounds]) => [match, new Set(rounds)]))));
+  }
+  return membership.get(subset);
+}
+
+async function scopedHits(response, selected) {
+  const available = response.subsets ?? searchOrder;
+  const scopes = selected.filter(subset => available.includes(subset));
+  const rounds = await Promise.all(scopes.map(roundsFor));
+  return response.results.flatMap(hit => {
+    const subsets = scopes.filter((subset, i) => rounds[i].get(hit.match_id)?.has(hit.round_idx));
+    return subsets.length ? [{...hit, subsets}] : [];
+  });
+}
+
+function setAnimatedStatus(label) {
+  const dots = document.createElement('span');
+  dots.className = 'search-loading-dots';
+  dots.setAttribute('aria-hidden', 'true');
+  dots.innerHTML = '<span>.</span><span>.</span><span>.</span>';
+  status.replaceChildren(label, dots);
+}
+
+async function search(text, savedFilters, seedOnly = false) {
+  searchRequest?.abort();
+  searchRequest = null;
+  const selected = searchOrder.filter(subset => selectedSubsets.has(subset));
+  submit.disabled = selected.length === 0;
+  if (!selected.length) {
+    status.textContent = 'Select a subset to search';
+    return;
+  }
+
   searchRequest = new AbortController();
-  const signal = searchRequest.signal;
+  const {signal} = searchRequest;
   submit.disabled = true;
   const cached = isCachedExample(text);
-  status.textContent = text && !cached ? 'Generating query…' : 'Searching CS-1K…';
+  setAnimatedStatus(text && !cached && lastPlan?.text !== text ? 'Generating query' : 'Searching selected subsets');
   try {
+    const example = cached ? await fetch('data/default-search.json?v=low-health-galil', {signal}).then(response => {
+      if (!response.ok) throw new Error('Cached preview unavailable');
+      return response.json();
+    }) : null;
+    const params = new URLSearchParams(savedFilters);
+    for (const subset of selected) params.append('subset', subset);
     let response;
-    if (cached) {
-      const bundled = await fetch('data/default-search.json?v=low-health-galil', {signal});
-      if (!bundled.ok) throw new Error('Cached preview unavailable');
-      response = await bundled.json();
-    } else if (text) response = await request('event-search/generate', null, signal, text);
-    else response = await request('event-search', savedFilters, signal);
-    const rounds = await releaseRounds;
+    if (seedOnly && example) response = example;
+    else if (example || (text && lastPlan?.text === text)) {
+      response = await requestQuery('event-search', params, signal, {plan:example?.filters ?? lastPlan.plan});
+    } else if (text) response = await requestQuery('event-search/generate', params, signal, {text});
+    else response = await requestQuery('event-search', params, signal);
+
     if (signal.aborted) return;
-    const hits = response.source ? response.results : response.results.filter(hit => rounds.get(hit.match_id)?.has(hit.round_idx));
-    showRawQuery(response.sql, response.params);
-    details.hidden = false;
-    status.textContent = hits.length ? '' : 'No CS-1K results';
-    results.replaceChildren(...hits.map(hit => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.setAttribute('aria-pressed', 'false');
-      const title = document.createElement('strong');
-      title.textContent = `${mapName(hit.map)} · R${hit.round_idx} · P${String(hit.pov).padStart(2, '0')}`;
-      const detail = document.createElement('small');
-      detail.textContent = hit.event === 'plant_two_kills'
-        ? `Plant → two kills · ${((hit.second_kill_tick - hit.plant_tick) / 64).toFixed(1)}s`
-        : hit.moments ? hit.moments.map(momentName).join(' → ')
-        : hit.match_id + ' · tick ' + hit.tick.toLocaleString();
-      button.append(title, detail);
-      const weapon = response.filters?.held_weapon ?? (hit.held_weapon_id === 1 ? 'deagle' : 'Weapon');
-      const weaponName = weapon.charAt(0).toUpperCase() + weapon.slice(1);
-      button.onclick = () => openResult(hit, button, weaponName);
-      return button;
-    }));
-    results.firstElementChild?.click();
+    if (text && response.filters?.steps) lastPlan = {text, plan:response.filters};
+    const available = response.subsets ?? searchOrder;
+    const hits = await scopedHits(response, selected);
+    if (signal.aborted) return;
+
+    if (example && selected.includes('1k') && !seedOnly) {
+      for (const hit of hits) {
+        const cachedHit = example.results.find(row => row.clip_id === hit.clip_id && row.tick === hit.tick);
+        if (cachedHit) hit.preview = cachedHit.preview;
+      }
+    }
+    renderResults(response, hits);
+    if (seedOnly) status.textContent = hits.length ? 'Example result · Run to search the selected subsets' : 'Run to search the selected subsets';
+    else if (selected.some(subset => !available.includes(subset))) {
+      status.textContent = 'Some selected subsets are not indexed on this search server';
+    }
   } catch (error) {
     if (!signal.aborted) status.textContent = error.name === 'TimeoutError' ? 'Search timed out' : error.message;
   } finally {
-    if (!signal.aborted) submit.disabled = false;
+    if (searchRequest?.signal === signal) {
+      searchRequest = null;
+      submit.disabled = !selectedSubsets.size;
+    }
   }
+}
+
+function saveSubsets(url) {
+  const selected = searchOrder.filter(subset => selectedSubsets.has(subset));
+  if (selected.length === searchOrder.length) url.searchParams.delete('search_subsets');
+  else url.searchParams.set('search_subsets', selected.join(','));
+}
+
+function updateSubsetCheckboxes() {
+  for (const [subset, checkbox] of subsetCheckboxes) {
+    checkbox.checked = selectedSubsets.has(subset);
+  }
+}
+
+for (const subset of searchOrder) {
+  const label = document.createElement('label');
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  label.append(checkbox, releases[subset].name);
+  subsetCheckboxes.set(subset, checkbox);
+  subsetPicker.append(label);
+  checkbox.onchange = () => {
+    if (checkbox.checked) selectedSubsets.add(subset);
+    else selectedSubsets.delete(subset);
+    const url = new URL(location.href);
+    saveSubsets(url);
+    history.replaceState(null, '', url);
+    submit.disabled = Boolean(searchRequest) || !selectedSubsets.size;
+  };
 }
 
 form.onsubmit = event => {
   event.preventDefault();
   const text = input.value.trim();
-  if (!text) return;
+  if (!text || !selectedSubsets.size) return;
   const url = new URL(location.href);
   for (const key of [...url.searchParams.keys()]) {
     if (key.startsWith('search_')) url.searchParams.delete(key);
   }
+  saveSubsets(url);
   url.searchParams.set('search_q', text);
   url.hash = panel.id;
   if (url.href !== location.href) history.pushState(null, '', url);
   search(text);
 };
+
 function restoreSearch() {
+  const params = new URLSearchParams(location.search);
+  const saved = params.get('search_subsets');
+  selectedSubsets = saved == null ? new Set(searchOrder) : new Set(saved.split(',').filter(subset => searchOrder.includes(subset)));
+  updateSubsetCheckboxes();
   const filters = readRoute();
   if (filters.has('event')) search('', filters);
-  else if (isCachedExample(input.value)) search(input.value);
-  else resetResults();
+  else if (params.has('search_q')) search(input.value);
+  else search(input.value, undefined, true);
 }
 window.addEventListener('popstate', restoreSearch);
 restoreSearch();

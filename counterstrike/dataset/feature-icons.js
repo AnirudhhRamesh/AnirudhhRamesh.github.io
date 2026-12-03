@@ -1,4 +1,4 @@
-import {releaseMetadata} from './release-metadata.js';
+import {defaultRelease, loadRelease} from './release-metadata.js?v=release-01k';
 import {siteVideo} from '../shared/site-media.js';
 
 const gallery = document.querySelector('.feature-icons');
@@ -21,6 +21,8 @@ const mapPlacements = [
   [19, 49, 72, 37], [82, 50, 27, 65],
   [19, 77, 72, 68], [52, 83, 29, 83], [84, 77, 73, 86],
 ];
+const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+const featureVideo = path => local ? path : siteVideo(path);
 const modalityVideo = gallery.querySelector('[data-feature-video]');
 modalityVideo.addEventListener('loadeddata', () => modalityVideo.setAttribute('data-ready', ''), {once:true});
 
@@ -108,7 +110,7 @@ function createAtlas(stage, sources, columns, labels, mapStack = false) {
 
   return playing => {
     if (playing) {
-      if (!video.hasAttribute('src')) video.src = siteVideo(sources.video);
+      if (!video.hasAttribute('src')) video.src = sources.local ? sources.video : featureVideo(sources.video);
       if (video.paused) video.play().catch(() => {});
     } else {
       video.pause();
@@ -118,21 +120,22 @@ function createAtlas(stage, sources, columns, labels, mapStack = false) {
 
 const mapStage = gallery.querySelector('[data-feature-maps]');
 const povStage = gallery.querySelector('[data-feature-povs]');
+const featuredRound = await fetch('../cs10k/media/feature-round.json')
+  .then(response => response.ok ? response.json() : null).catch(() => null);
+const dust2 = {poster: 'data/feature-povs-10k.webp', video: 'data/feature-povs-10k.mp4', local: true};
 const playMaps = createAtlas(mapStage, {
   poster: 'data/feature-maps.webp',
   video: 'data/feature-maps.mp4',
 }, 4, maps, true);
-
 const playPovs = createAtlas(povStage, {
-  poster: 'data/feature-povs.webp',
-  video: 'data/feature-povs.mp4',
-  firstTick: 8429,
-  posterTime: 6,
+  ...dust2,
+  firstTick: featuredRound?.firstTick ?? 0,
+  posterTime: 2,
   duration: 8,
-}, 5, ['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09', 'P10']);
+}, 5, (featuredRound?.povs ?? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).map(pov => `P${String(pov).padStart(2, '0')}`));
 
 const hours = gallery.querySelector('[data-feature-hours]');
-const release = await releaseMetadata.catch(() => null);
+const release = await loadRelease(defaultRelease).catch(() => null);
 const number = new Intl.NumberFormat('en');
 const totalHours = release ? Math.floor(release.pov_seconds / 3600) : Number(hours.textContent.replaceAll(',', ''));
 gallery.querySelector('[data-feature-total-label]').textContent = `${number.format(totalHours)} `;
@@ -172,24 +175,30 @@ function showHours(value) {
   }
   comma.style.display = value >= 999.5 ? '' : 'none';
 }
-showHours(totalHours);
+showHours(0);
 
-let hoursElapsed = 0;
-let previousFrame;
-let hoursAnimation;
+let hoursStart;
+let hoursAnimation = null;
 const hoursDuration = 2900;
 
+function finishHours() {
+  if (hoursAnimation !== null) cancelAnimationFrame(hoursAnimation);
+  hoursAnimation = null;
+  hours.textContent = number.format(totalHours);
+  hours.setAttribute('data-complete', '');
+}
+
 function tickHours(now) {
-  if (previousFrame !== undefined) hoursElapsed += now - previousFrame;
-  previousFrame = now;
-  const progress = Math.min(1, Math.max(0, (hoursElapsed - 150) / (hoursDuration - 150)));
+  hoursStart ??= now;
+  const progress = Math.min(1, Math.max(0, (now - hoursStart - 150) / (hoursDuration - 150)));
+  if (progress >= 1) return finishHours();
   showHours(totalHours * progress ** 2.5);
-  if (progress < 1) hoursAnimation = requestAnimationFrame(tickHours);
-  else hours.setAttribute('data-complete', '');
+  hoursAnimation = requestAnimationFrame(tickHours);
 }
 
 const hoursCard = hours.closest('figure');
 const modalityCard = modalityVideo.closest('figure');
+const inputsCard = gallery.querySelector('.feature-inputs-card');
 const mapCard = mapStage.closest('figure');
 const povCard = povStage.closest('figure');
 const visible = new Set();
@@ -199,8 +208,8 @@ function updatePlayback() {
   const playing = motion && visible.has(gallery);
   if (playing) gallery.setAttribute('data-started', '');
   gallery.toggleAttribute('data-playing', playing);
-  if (motion && visible.has(modalityCard)) {
-    if (!modalityVideo.hasAttribute('src')) modalityVideo.src = siteVideo(modalityVideo.dataset.src);
+  if (motion && (visible.has(modalityCard) || visible.has(inputsCard))) {
+    if (!modalityVideo.hasAttribute('src')) modalityVideo.src = featureVideo(modalityVideo.dataset.src);
     if (modalityVideo.paused) modalityVideo.play().catch(() => {});
   } else {
     modalityVideo.pause();
@@ -208,11 +217,9 @@ function updatePlayback() {
   playMaps(motion && visible.has(mapCard));
   playPovs(motion && visible.has(povCard));
 
-  cancelAnimationFrame(hoursAnimation);
-  previousFrame = undefined;
-  if (reducedMotion.matches) showHours(totalHours);
-  else if (motion && visible.has(hoursCard) && hoursElapsed < hoursDuration) hoursAnimation = requestAnimationFrame(tickHours);
-  else if (hoursElapsed >= hoursDuration) showHours(totalHours);
+  if (hours.hasAttribute('data-complete')) return;
+  if (reducedMotion.matches) finishHours();
+  else if (motion && visible.has(hoursCard) && hoursAnimation === null) hoursAnimation = requestAnimationFrame(tickHours);
 }
 
 const observer = new IntersectionObserver(entries => {
@@ -222,7 +229,7 @@ const observer = new IntersectionObserver(entries => {
   }
   updatePlayback();
 });
-for (const element of [gallery, modalityCard, mapCard, povCard, hoursCard]) observer.observe(element);
+for (const element of [gallery, modalityCard, inputsCard, mapCard, povCard, hoursCard]) observer.observe(element);
 reducedMotion.addEventListener('change', updatePlayback);
 document.addEventListener('visibilitychange', updatePlayback);
 updatePlayback();

@@ -20,9 +20,9 @@ export function journeyViewAt(elapsed, reduced = false, includeTenthK = false) {
   if (time < 0) return {columns: 1, rows: 1, whiteout: 0, phase: 'clip', nextAt: INITIAL_HOLD};
   if (includeTenthK && time < 2200) {
     if (time < 700) return {columns: zoomJourney(1, TENTH_K.columns, time / 700), rows: zoomJourney(1, TENTH_K.rows, time / 700), whiteout: 0, phase: 'clip'};
-    if (time < 1500) return {...TENTH_K, whiteout: 0, phase: '01k', nextAt: INITIAL_HOLD + 1500};
+    if (time < 1500) return {...TENTH_K, whiteout: 0, phase: '0.1k', nextAt: INITIAL_HOLD + 1500};
     const t = (time - 1500) / 700;
-    return {columns: zoomJourney(TENTH_K.columns, ONE_K.columns, t), rows: zoomJourney(TENTH_K.rows, ONE_K.rows, t), whiteout: 0, phase: '01k'};
+    return {columns: zoomJourney(TENTH_K.columns, ONE_K.columns, t), rows: zoomJourney(TENTH_K.rows, ONE_K.rows, t), whiteout: 0, phase: '0.1k'};
   }
   if (time < 2200) return {columns: zoomJourney(1, ONE_K.columns, time / 2200), rows: zoomJourney(1, ONE_K.rows, time / 2200), whiteout: 0, phase: 'clip'};
   if (time < 3700) return {...ONE_K, whiteout: 0, phase: '1k', nextAt: INITIAL_HOLD + 3700};
@@ -35,7 +35,7 @@ export function journeyViewAt(elapsed, reduced = false, includeTenthK = false) {
 // Times are milliseconds after the title card. Scaling both axes together
 // preserves the clips' aspect ratio and keeps the same tile centered.
 export const CENTER_STAGES = [
-  {key: '01k', size: 3, start: 0, settle: 2100},
+  {key: '0.1k', size: 3, start: 0, settle: 2100},
   {key: '1k', size: 7, start: 3750, settle: 5900},
   {key: '10k', size: 19, start: 6950, settle: 10150},
   {key: '25k', size: 55, start: 11400, settle: 14100},
@@ -63,16 +63,32 @@ export function oneKJourneyAt(elapsed, reduced = false) {
     nextAt: progress >= 1 ? ONE_K_JOURNEY_MS : undefined};
 }
 
+export const TEN_K_STAGES = [
+  {key: '0.1k', columns: 3, rows: 3, start: 0, settle: 1650},
+  {key: '1k', columns: 7, rows: 7, start: 2750, settle: 4500},
+  {key: '10k', columns: 23, rows: 23, start: 5600, settle: 8500},
+];
+export const TEN_K_JOURNEY_MS = CENTER_TITLE_MS + TEN_K_STAGES.at(-1).settle + finalHold;
+
+export function tenKJourneyAt(elapsed, reduced = false) {
+  return releaseJourneyAt(elapsed, reduced, TEN_K_STAGES, TEN_K_JOURNEY_MS);
+}
+
 export function centerJourneyAt(elapsed, reduced = false) {
-  if (reduced || elapsed >= CENTER_JOURNEY_MS) return {...finalStage, phase: finalStage.key, readMore: true, whiteout: 0};
-  if (elapsed >= finalZoomEnd) return {...finalStage, phase: finalStage.key, whiteout: 0, nextAt: CENTER_JOURNEY_MS};
+  return releaseJourneyAt(elapsed, reduced, CENTER_STAGES, CENTER_JOURNEY_MS);
+}
+
+function releaseJourneyAt(elapsed, reduced, stages, end) {
+  const last = stages.at(-1);
+  if (reduced || elapsed >= end) return {...last, phase: last.key, readMore: true, whiteout: 0};
+  if (elapsed >= CENTER_TITLE_MS + last.settle) return {...last, phase: last.key, whiteout: 0, nextAt: end};
   if (elapsed < CENTER_TITLE_MS) {
     return {columns: 1, rows: 1, phase: 'clip', whiteout: 0,
       nextAt: elapsed >= CENTER_TITLE_FADE_MS ? CENTER_TITLE_MS : undefined};
   }
   const zoomElapsed = elapsed - CENTER_TITLE_MS;
-  let previous = {columns: 1, rows: 1, key: '01k'};
-  for (const stage of CENTER_STAGES) {
+  let previous = {columns: 1, rows: 1, key: 'clip'};
+  for (const stage of stages) {
     if (zoomElapsed < stage.start) return {...previous, phase: previous.key, whiteout: 0, nextAt: CENTER_TITLE_MS + stage.start};
     if (zoomElapsed < stage.settle) {
       const t = (zoomElapsed - stage.start) / (stage.settle - stage.start);

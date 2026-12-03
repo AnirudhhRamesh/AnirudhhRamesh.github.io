@@ -1,4 +1,4 @@
-import {recentSelection} from './shared/input-overlay.js';
+import {recentSelection} from './shared/input-overlay.js?v=lazy-update';
 import {readRecords} from './shared/npy.js';
 import {mosaicClipIndex, coreReleaseCell} from './mosaic-layout.js';
 import {siteVideo} from './shared/site-media.js';
@@ -6,17 +6,30 @@ import {siteVideo} from './shared/site-media.js';
 const assetURL = (path, dataset = '10k') => new URL(`cs${dataset}/${path}`, import.meta.url).href;
 const manifestRequests = new Map();
 const records = new Map();
-let active, popup, video, hud, loading;
+let active, popup, stage, video, hud, loading;
 let openTimer, closeTimer, frameRequest;
 let request = 0;
 let lastFrame = -1;
 
-function loadManifest(dataset = '10k') {
-  if (!manifestRequests.has(dataset)) manifestRequests.set(dataset, fetch(assetURL('data/mosaic-previews.json', dataset)).then(response => {
+function setLoadingText(message, animated = false) {
+  if (!animated) {
+    loading.textContent = message;
+    return;
+  }
+  const dots = document.createElement('span');
+  dots.className = 'mosaic-loading-dots';
+  dots.setAttribute('aria-hidden', 'true');
+  dots.innerHTML = '<span>.</span><span>.</span><span>.</span>';
+  loading.replaceChildren(message, dots);
+}
+
+function loadManifest(dataset = '10k', staged = false) {
+  const path = assetURL(staged ? 'data/mosaic-stages.json?v=wide-10k' : 'data/mosaic-previews.json', dataset);
+  if (!manifestRequests.has(path)) manifestRequests.set(path, fetch(path).then(response => {
     if (!response.ok) throw Error('Preview catalog could not be loaded.');
     return response.json();
-  }).catch(error => {manifestRequests.delete(dataset); throw error;}));
-  return manifestRequests.get(dataset);
+  }).catch(error => {manifestRequests.delete(path); throw error;}));
+  return manifestRequests.get(path);
 }
 
 async function readArray(path, dataset) {
@@ -39,12 +52,13 @@ function initialize() {
   popup.hidden = true;
   popup.setAttribute('role', 'dialog');
   popup.setAttribute('aria-label', 'Gameplay with recorded actions and player state');
-  popup.innerHTML = `<div class="stage mosaic-preview-stage"><video muted playsinline loop preload="auto"></video><input-overlay hidden></input-overlay><p class="mosaic-preview-loading" role="status">Loading…</p></div>`;
+  popup.innerHTML = `<div class="stage mosaic-preview-stage" data-loading><video muted playsinline loop preload="auto"></video><p class="mosaic-preview-loading" role="status"></p></div>`;
   document.body.append(popup);
+  stage = popup.querySelector('.mosaic-preview-stage');
   video = popup.querySelector('video');
   video.muted = true;
-  hud = popup.querySelector('input-overlay');
   loading = popup.querySelector('.mosaic-preview-loading');
+  setLoadingText('Loading', true);
   video.addEventListener('timeupdate', update);
   video.addEventListener('seeked', update);
   video.addEventListener('play', tick);
@@ -115,6 +129,12 @@ function tileAt(surface, point) {
   const originY = corner ? rect.height - cellHeight : (rect.height - cellHeight) / 2;
   const column = Math.floor((point.x - rect.left - originX) / cellWidth);
   const row = Math.floor((point.y - rect.top - originY) / cellHeight);
+  const atlas = Number(surface.dataset.atlasGrid);
+  if (atlas) {
+    const x = column + Math.floor(atlas / 2);
+    const y = row + Math.floor(atlas / 2);
+    return x < 0 || y < 0 || x >= atlas || y >= atlas ? null : {index:y * atlas + x, dataset:'10k', atlas};
+  }
   const centered = Boolean(surface.closest('[data-center-journey]'));
   const core = surface.dataset.mixedDatasets === 'true' && (centered ? coreReleaseCell(column, row) : column >= 0 && column < 9 && row <= 0 && row > -7);
   const dataset = core ? '1k' : surface.dataset.previewDataset || '10k';
@@ -140,49 +160,63 @@ async function open(surface, point, onActive) {
   onActive(true);
   surface.setAttribute('aria-expanded', 'true');
   popup.hidden = false;
-  hud.hidden = true;
+  if (hud) hud.hidden = true;
+  stage.setAttribute('data-loading', '');
   loading.hidden = false;
-  loading.textContent = 'Loading…';
-  const width = Math.min(720, innerWidth - 24);
+  setLoadingText('Loading', true);
+  const width = Math.min(tile.atlas ? 400 : 720, innerWidth - 24);
   const height = width * 9 / 16;
   popup.style.width = `${width}px`;
   popup.style.left = `${Math.max(12, Math.min(innerWidth - width - 12, point.x + 20))}px`;
   popup.style.top = `${Math.max(12, Math.min(innerHeight - height - 12, point.y - height / 2))}px`;
   try {
-    const manifest = await loadManifest(dataset);
+    const manifest = await loadManifest(dataset, Boolean(tile.atlas));
     if (id !== request) return;
     const clip = index === 'featured' ? manifest.featured : manifest.clips[index];
     // Fetch media and labels together: a distant server should not delay video behind labels.
     active.clip = clip;
     popup.dataset.sample = clip.sample_key;
-    video.onloadeddata = () => { if (id === request) loading.hidden = true; };
-    video.src = dataset === '1k' ? siteVideo(assetURL(clip.video, dataset)) : assetURL(clip.video, dataset);
+    const source = tile.atlas ? `media/hover-sharp/${clip.match}.mp4` : clip.video;
+    const url = assetURL(source, dataset);
+    video.onloadeddata = () => {
+      if (id === request) {
+        loading.hidden = true;
+        stage.removeAttribute('data-loading');
+      }
+    };
+    video.src = dataset === '1k' ? siteVideo(url) : url;
     video.currentTime = 0;
     const playback = video.play().catch(error => {
-      if (id === request) { loading.hidden = false; loading.textContent = error.message; }
+      if (id === request) { loading.hidden = false; stage.setAttribute('data-loading', ''); setLoadingText(error.message); }
     });
+    if (!clip.actions || !clip.states) return;
     const [actions, states] = await Promise.all([readArray(clip.actions, dataset), readArray(clip.states, dataset)]);
     if (actions.count !== states.count) throw Error('Action and state frames do not match.');
     if (id !== request) return;
+    if (!hud) {
+      hud = document.createElement('input-overlay');
+      hud.hidden = true;
+      loading.before(hud);
+    }
     Object.assign(active, {clip: {...clip, roster_path: clip.roster_path ? assetURL(clip.roster_path, dataset) : null}, actions, states, weapons: manifest.weapons});
     lastFrame = -1;
     hud.hidden = false;
     update();
     await playback;
   } catch (error) {
-    if (id === request) { loading.hidden = false; loading.textContent = error.message; }
+    if (id === request) { loading.hidden = false; stage.setAttribute('data-loading', ''); setLoadingText(error.message); }
   }
 }
 
 export function attachMosaicPreview(surface, onActive) {
   // Warm the tiny catalog while the intro plays, before the first hover.
-  loadManifest(surface.dataset.previewDataset || '10k').catch(() => {});
+  loadManifest(surface.dataset.previewDataset || '10k', Boolean(surface.dataset.atlasGrid)).catch(() => {});
   if (surface.dataset.mixedDatasets === 'true') loadManifest('1k').catch(() => {});
   surface.removeAttribute('aria-hidden');
   surface.setAttribute('role', 'button');
   surface.setAttribute('tabindex', '-1');
   surface.setAttribute('aria-disabled', 'true');
-  surface.setAttribute('aria-label', 'Gameplay mosaic. After the zoom finishes, hover or tap a tile for video, keyboard and mouse actions, and player state. Press Enter to preview.');
+  surface.setAttribute('aria-label', 'Gameplay mosaic. After the zoom finishes, hover or tap a tile for a preview. Press Enter to preview.');
   surface.setAttribute('aria-haspopup', 'dialog');
   surface.setAttribute('aria-expanded', 'false');
   const point = event => ({x: event.clientX, y: event.clientY});
@@ -190,7 +224,7 @@ export function attachMosaicPreview(surface, onActive) {
     if (event.pointerType !== 'mouse' || surface.dataset.previewReady !== 'true') return;
     clearTimeout(closeTimer);
     clearTimeout(openTimer);
-    openTimer = setTimeout(() => open(surface, point(event), onActive), 180);
+    openTimer = setTimeout(() => open(surface, point(event), onActive), 60);
   });
   surface.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') queueClose(); });
   surface.addEventListener('click', event => {

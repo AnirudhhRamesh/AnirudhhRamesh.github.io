@@ -1,13 +1,13 @@
 import {weaponName} from '../shared/video-hud.js';
 import {siteVideo} from '../shared/site-media.js';
-import {releaseMetadata} from './release-metadata.js?v=nuke-floors';
-import {RoundPlayer, previewOrigin} from './round-player.js?v=pov-ids';
+import {defaultRelease, loadRelease, releaseOrder, releases} from './release-metadata.js?v=release-01k';
+import {RoundPlayer, indexedOrigin, previewOrigin} from './round-player.js?v=public-indexed';
 import {CloudRoundLayers} from './cloud-round-layers.js?v=pov-audio-sync';
 import {releaseRoundEvents, releaseRoundUtility, renderEventTracks} from './event-timeline.js?v=event-lead-in';
 import {createTimelineZoom} from './timeline-zoom.js?v=round-controls';
-import {createMatchPicker} from './match-picker.js?v=round-skeleton';
-import {createTrajectoryReveal} from './trajectory-reveal.js?v=tiny-nuke-floors';
-import {createMapAreas} from './map-areas.js?v=tiny-heatmap-crossfade';
+import {createMatchPicker} from './match-picker.js?v=round-outcomes';
+import {createTrajectoryReveal} from './trajectory-reveal.js?v=heatmap-reveal';
+import {createMapAreas} from './map-areas.js?v=heatmap-reveal';
 import {createFeaturePoses} from './feature-poses.js?v=clearer-layers';
 
 const viewer = document.querySelector('.release-viewer');
@@ -17,7 +17,7 @@ const formatHours = seconds => number.format(Math.floor(seconds / 3600));
 const formatTime = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 const api = ['localhost', '127.0.0.1'].includes(location.hostname) ? previewOrigin : null;
 const localOptions = api ? new URLSearchParams(location.search) : new URLSearchParams();
-const cloudPilot = api && localOptions.get('preview') !== 'legacy'
+const cloudPilot = api && localOptions.get('preview') === 'pilot'
   ? readJSON('data/cloudfront-preview-pilot.json').then(pilot => {
     const connection = document.createElement('link');
     connection.rel = 'preconnect';
@@ -29,20 +29,40 @@ const cloudPilot = api && localOptions.get('preview') !== 'legacy'
   : Promise.resolve(null);
 const releasePreviewBase = 'https://d139mm4b1v05x9.cloudfront.net/releases/cs-1k-v0/v1/';
 const releasePreviewMatches = new Map();
-const requestedSubset = new URLSearchParams(location.search).get('subset');
-const tiny = requestedSubset === 'tiny' || (requestedSubset == null && location.hash === '#tiny');
-const subset = tiny ? 'tiny' : '1k';
-for (const link of document.querySelectorAll('[data-viewer-subset]')) {
-  if (link.dataset.viewerSubset === subset) link.setAttribute('aria-current', 'page');
-  else link.removeAttribute('aria-current');
-}
-document.getElementById('tiny').hidden = !tiny;
-select('release-totals').setAttribute('aria-label', tiny ? 'CounterStrike-Tiny totals' : 'CS-1K release totals');
+const oneKRounds = loadRelease('1k').then(release => new Map(release.matches.map(([id, , rounds]) => [id, new Set(rounds)])))
+  .catch(() => new Map());
+const viewerReleaseOrder = ['tiny', ...releaseOrder];
+const releaseFromHash = () => {
+  const subset = location.hash.slice(1);
+  return Object.hasOwn(releases, subset) ? subset : null;
+};
+const linkedRelease = new URLSearchParams(location.search).get('subset');
+let selectedRelease = releaseFromHash() ?? (Object.hasOwn(releases, linkedRelease) ? linkedRelease : defaultRelease);
+let displayedRelease;
+const previewRelease = () => displayedRelease === 'tiny' ? '0.1k' : displayedRelease;
+const usesIndexedPreview = () => displayedRelease === 'tiny' || displayedRelease === '10k' || !api;
+let subsetTimer;
+let subsetRequest = 0;
+let pendingRelease;
+const matchRoundsRequests = new Map();
+const roundSelections = new Map();
+const releaseButtons = new Map();
 const pageSize = 48;
 async function readJSON(path) {
   const response = await fetch(path);
   if (!response.ok) throw new Error(`Could not load ${path}`);
   return response.json();
+}
+
+function loadMatchRounds(subset) {
+  if (!matchRoundsRequests.has(subset)) {
+    const path = subset === '1k' ? 'data/match-rounds.json' : `data/coverage/${subset}-round-outcomes.json`;
+    matchRoundsRequests.set(subset, readJSON(path).catch(() => {
+      matchRoundsRequests.delete(subset);
+      return null;
+    }));
+  }
+  return matchRoundsRequests.get(subset);
 }
 
 const weaponColors = ['#66b4ff', '#ff9b63', '#6ee2ae', '#bd9aff', '#f0ce6a', '#64d4e6', '#ef8ab2', '#9bd486', '#90a6fc', '#da93d4', '#aa9df7', '#76d1b0'];
@@ -84,8 +104,20 @@ const roundLookup = select('round-lookup');
 const copyRoundButton = select('copy-round-id');
 const copyRoundStatus = select('round-copy-status');
 const matchPicker = createMatchPicker({
-  grid: matchGrid, popup: select('match-preview'), labelMap, allowLocalPreviews: Boolean(api),
+  grid: matchGrid, popup: select('match-preview'), labelMap, allowLocalPreviews: true,
   cloudPreview: findCloudPreview,
+  async localPreview(match, round, signal) {
+    const indexed = usesIndexedPreview();
+    if ((!indexed && !api) || (api && displayedRelease === '1k')) return null;
+    const query = new URLSearchParams({release:displayedRelease, match, round:String(round).padStart(3, '0')});
+    const source = indexed ? `${indexedOrigin}/api/indexed-round` : '/__dev/round-preview';
+    const response = await fetch(`${source}/views?${query}`, {signal});
+    if (!response.ok) return indexed ? {unavailable:'Preview unavailable'} : null;
+    const views = await response.json();
+    const url = Object.values(views).find(view => view.rgb?.url)?.rgb.url;
+    return url ? {url:new URL(url, indexed ? indexedOrigin : api).href}
+      : indexed ? {unavailable:'Preview unavailable'} : null;
+  },
   onSelect(row, index) {
     chooseMatch(row, index);
     viewer.querySelector('.viewer-round-player').scrollIntoView({block: 'nearest'});
@@ -123,6 +155,9 @@ let previewTimer;
 let cloudLayers;
 let roundRequest = 0;
 let initialRoundObserver;
+let stopCoverage;
+let weaponObserver;
+let statsObserver;
 const layers = {hud:true, masks:false, boxes:false};
 const playbackSpeeds = [1, 1.5, 2, 4, .5];
 let speedIndex = 0;
@@ -137,7 +172,7 @@ function cloudPreview(matchId, roundIndex, compact = lowBandwidth, published) {
   const mediaBase = !lite && pilot.mediaBase ? pilot.mediaBase : base;
   const masked = !lite && clip.masked ? new URL(clip.masked, mediaBase).href : null;
   const hoverBase = lite ? base : pilot.hoverBase ?? base;
-  const query = new URLSearchParams({match:matchId, round:String(roundIndex).padStart(3, '0')});
+  const query = new URLSearchParams({release:previewRelease(), match:matchId, round:String(roundIndex).padStart(3, '0')});
   return {
     match_id:matchId, round_idx:roundIndex, firstTick:clip.firstTick, cloud:true, lite, hasLite:Boolean(pilot.liteBase),
     src:new URL(clip.video, mediaBase).href, masked,
@@ -152,27 +187,31 @@ function cloudPreview(matchId, roundIndex, compact = lowBandwidth, published) {
 }
 
 async function findCloudPreview(matchId, roundIndex) {
-  if (localOptions.get('preview') !== 'legacy') {
-    const row = data?.matches.find(entry => entry.match_id === matchId);
-    if (row) {
-      let entry = releasePreviewMatches.get(matchId);
-      if (!entry || entry.retryAt <= Date.now()) {
-        const base = new URL(`map=${row.map}/match=${matchId}/`, releasePreviewBase);
-        entry = {retryAt:Infinity};
-        entry.manifest = fetch(new URL('manifest.json', base), {signal:AbortSignal.timeout(3000)})
-          .then(response => response.ok ? response.json() : null)
-          .then(manifest => manifest?.match === matchId && manifest.map === row.map
-            ? {...manifest, base:base.href} : null)
-          .catch(() => null)
-          .then(manifest => {
-            if (!manifest) entry.retryAt = Date.now() + 15000;
-            return manifest;
-          });
-        releasePreviewMatches.set(matchId, entry);
-      }
-      const published = await entry.manifest;
-      if (published?.rounds[roundIndex]) return cloudPreview(matchId, roundIndex, false, published);
+  const subset = displayedRelease;
+  const row = data?.matches.find(entry => entry.match_id === matchId);
+  if (!row?.rounds.includes(roundIndex)) return null;
+  // Reuse 1K previews for rounds shared by other subsets.
+  const hasPublishedRound = subset === '1k' || (await oneKRounds).get(matchId)?.has(roundIndex);
+  if (subset !== displayedRelease) return null;
+  if (hasPublishedRound && localOptions.get('preview') !== 'legacy') {
+    let entry = releasePreviewMatches.get(matchId);
+    if (!entry || entry.retryAt <= Date.now()) {
+      const base = new URL(`map=${row.map}/match=${matchId}/`, releasePreviewBase);
+      entry = {retryAt:Infinity};
+      entry.manifest = fetch(new URL('manifest.json', base), {signal:AbortSignal.timeout(3000)})
+        .then(response => response.ok ? response.json() : null)
+        .then(manifest => manifest?.match === matchId && manifest.map === row.map
+          ? {...manifest, base:base.href} : null)
+        .catch(() => null)
+        .then(manifest => {
+          if (!manifest) entry.retryAt = Date.now() + 15000;
+          return manifest;
+        });
+      releasePreviewMatches.set(matchId, entry);
     }
+    const published = await entry.manifest;
+    if (subset !== displayedRelease) return null;
+    if (published?.rounds[roundIndex]) return cloudPreview(matchId, roundIndex, false, published);
   }
   return cloudPreview(matchId, roundIndex);
 }
@@ -195,8 +234,9 @@ function setPressed(node, value) {
 }
 
 function renderOverview(release) {
+  select('release-totals').setAttribute('aria-label', `${releases[displayedRelease].name} totals`);
   const totals = [
-    ['POV-hours', tiny ? (release.pov_seconds / 3600).toFixed(2) : formatHours(release.pov_seconds)],
+    ['POV-hours', displayedRelease === 'tiny' ? (release.pov_seconds / 3600).toFixed(2) : formatHours(release.pov_seconds)],
     ['Matches', number.format(release.matches.length)],
     ['Rounds', number.format(release.rounds)],
     ['Clips', number.format(release.clips)],
@@ -341,28 +381,40 @@ function addWeaponBreakdown(row, entries, total, maximum, preview) {
   show(false);
 }
 
-function renderWeaponStats(teams, names, fps) {
+function renderWeaponStats(activeFrames, names, fps, sample) {
   const counts = {Combined: new Map(), T: new Map(), CT: new Map()};
   const icons = new Map();
   const weaponIds = new Map();
   const previewVideo = select('weapon-preview');
   let visible = false;
   let activePreview;
-  const observer = new IntersectionObserver(([entry]) => {
+  weaponObserver = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible && activePreview != null) previewVideo.play().catch(() => {});
     else previewVideo.pause();
   });
-  observer.observe(previewVideo);
+  weaponObserver.observe(previewVideo);
+
+  const useSharedPreviews = displayedRelease === '1k' && !sample;
+  const previewDirectory = useSharedPreviews ? 'data/weapon-previews' : `data/weapon-previews-${displayedRelease}`;
+  const previewFor = (side, id) => {
+    const prefix = `${side.toLowerCase()}-`;
+    const key = prefix + id;
+    if (!sample) return useSharedPreviews && weaponPreviewIds[side].has(id) ? key : null;
+    if (sample.previews[key]) return key;
+    if (id !== 42) return null;
+    return Object.keys(sample.previews).find(preview => preview.startsWith(prefix)
+      && weaponName(Number(preview.slice(prefix.length)), names) === 'Knife') ?? null;
+  };
 
   function showWeaponPreview(entry, side) {
     const {label} = entry;
     const id = weaponIds.get(label);
     if (side === 'Combined') {
       side = (counts.CT.get(label) ?? 0) > (counts.T.get(label) ?? 0) ? 'CT' : 'T';
-      if (!weaponPreviewIds[side].has(id)) side = side === 'T' ? 'CT' : 'T';
+      if (!previewFor(side, id)) side = side === 'T' ? 'CT' : 'T';
     }
-    const preview = weaponPreviewIds[side].has(id) ? `${side.toLowerCase()}-${id}` : null;
+    const preview = previewFor(side, id);
     if (activePreview === preview) return;
     activePreview = preview;
     if (!preview) {
@@ -372,15 +424,15 @@ function renderWeaponStats(teams, names, fps) {
       previewVideo.load();
       return;
     }
-    const path = `data/weapon-previews/${preview}`;
+    const path = `${previewDirectory}/${preview}`;
     previewVideo.poster = `${path}.webp`;
-    previewVideo.src = siteVideo(`${path}.mp4`);
+    previewVideo.src = useSharedPreviews ? siteVideo(`${path}.mp4`) : `${path}.mp4`;
     previewVideo.setAttribute('aria-label', `${label} in hand · ${side}`);
     if (visible) previewVideo.play().catch(() => {});
   }
 
   for (const side of ['T', 'CT']) {
-    for (const [key, frames] of Object.entries(teams[side].active_weapon_frames)) {
+    for (const [key, frames] of Object.entries(activeFrames[side])) {
       const id = Number(key);
       const label = id === 0 ? 'No weapon' : id === 65535 ? 'Unknown'
         : id === 42 || id === 59 ? 'Knife' : names[id] ? weaponName(id, names) : `Item ${id}`;
@@ -436,23 +488,81 @@ function renderWeaponStats(teams, names, fps) {
 }
 
 function renderCoverageMaps(maps, totalSeconds, releaseHash) {
+  const mapPicker = select('minimap-maps');
+  const singleMap = select('single-map');
+  const onlyMap = maps.length === 1;
+  mapPicker.closest('.viewer-maps-layout').hidden = onlyMap;
+  singleMap.hidden = !onlyMap;
+  const mapNote = select('map-note');
+  mapNote.hidden = displayedRelease !== '10k';
+  if (onlyMap) {
+    const [[map, info]] = maps;
+    const name = labelMap(map);
+    const share = info.pov_seconds / totalSeconds * 100;
+    const image = select('single-map-image');
+    const pathPrefix = `${displayedRelease}-`;
+    image.src = `data/coverage/${pathPrefix}${map}.webp?v=expanded-samples`;
+    image.alt = `${name} sampled player coverage`;
+    const stage = select('single-map-stage');
+    const coverage = select('single-map-coverage');
+    coverage.textContent = '';
+    const areas = createMapAreas(select('single-map-areas'), select('single-map-popup'), releaseHash, {
+      pathPrefix,
+      sourceRelease: previewRelease(),
+      onLoad(data) {
+        coverage.textContent = `${number.format(data.sample_coverage_percent)}% covered · ${data.sampled_matches} sampled matches`;
+      },
+    });
+    const animation = createTrajectoryReveal(select('single-map-paths'), image, releaseHash, areas, pathPrefix);
+    stage.onclick = () => animation.show(map, image.src);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      stage.onclick();
+    }, {threshold:.25});
+    observer.observe(stage);
+    stopCoverage = () => {
+      observer.disconnect();
+      animation.show(null);
+      areas.dispose();
+    };
+    singleMap.style.setProperty('--map-ink', mapColors[map]);
+    const label = element('strong', mapNote.hidden ? name : `${name}*`);
+    if (!mapNote.hidden) label.setAttribute('aria-describedby', mapNote.id);
+    select('single-map-caption').replaceChildren(
+      label, element('span', `${formatHours(info.pov_seconds)} POV-hours`), element('span', `${number.format(share)}%`),
+    );
+    mapFilter = map;
+    showMapSelection = null;
+    return;
+  }
+
   const minimap = select('minimap');
   const stage = select('minimap-stage');
   const gallery = select('minimap-gallery');
   const coverage = select('minimap-coverage');
   const floorTabs = select('minimap-floors');
   const floorButtons = [...floorTabs.querySelectorAll('button')];
+  const sampled = displayedRelease === '0.1k';
   const nuke = maps.find(([name]) => name === 'de_nuke')?.[1];
   let floor = 'upper';
   const layout = stage.closest('.viewer-minimap-layout');
-  const prefix = tiny ? 'tiny-' : '';
-  const areas = createMapAreas(select('map-areas'), select('map-area-preview'), releaseHash, prefix);
-  const animation = createTrajectoryReveal(select('minimap-trajectories'), minimap, releaseHash, areas, prefix);
-  const imagePath = map => `data/coverage/${prefix}${map}.webp?v=hotspots`;
+  const pathPrefix = sampled ? `${displayedRelease}-` : '';
+  const areas = createMapAreas(select('map-areas'), select('map-area-preview'), releaseHash, {pathPrefix});
+  const animation = createTrajectoryReveal(select('minimap-trajectories'), minimap, releaseHash, areas, pathPrefix);
+  const initialMap = sampled ? maps[0][0] : null;
+  let mapObserver;
+  stopCoverage = () => {
+    mapObserver?.disconnect();
+    animation.show(null);
+    areas.dispose();
+  };
+  select('map-areas').hidden = true;
+  const imagePath = map => `data/coverage/${pathPrefix}${map}.webp?v=${sampled ? 'heatmap-reveal' : 'hotspots'}`;
   const assetMap = (map, level = floor) => map === 'de_nuke' && nuke?.floors ? `${map}-${level}` : map;
   const coveredArea = maps.reduce((total, [, info]) => total + info.covered_area, 0);
   const navigationArea = maps.reduce((total, [, info]) => total + info.navigation_area, 0);
-  const allCoverage = tiny ? maps[0][1].coverage_percent : coveredArea / navigationArea * 100;
+  const allCoverage = coveredArea / navigationArea * 100;
   gallery.replaceChildren(...maps.map(([map]) => {
     const tile = element('div');
     const image = element('img');
@@ -465,15 +575,21 @@ function renderCoverageMaps(maps, totalSeconds, releaseHash) {
     return tile;
   }));
   function showCoverage(map, percent) {
+    mapObserver?.disconnect();
     const asset = assetMap(map);
     const isFloor = asset !== map;
     const name = map ? labelMap(map) : 'All maps';
     const displayName = isFloor ? `${name} · ${floor === 'upper' ? 'Upper' : 'Lower'}` : name;
     if (isFloor) percent = nuke.floors[floor].coverage_percent;
-    coverage.textContent = `${number.format(percent)}% covered`;
+    coverage.hidden = !Number.isFinite(percent);
+    coverage.textContent = coverage.hidden ? '' : `${number.format(percent)}% covered`;
     coverage.setAttribute('aria-label', `${displayName}, ${coverage.textContent}`);
     gallery.hidden = Boolean(map);
     stage.hidden = !map;
+    const pathNote = select('map-path-note');
+    pathNote.hidden = !sampled || !map;
+    const mapMatches = data.matches.filter(row => row.map === map).length;
+    pathNote.textContent = `${displayName} · ${mapMatches} sampled matches`;
     floorTabs.hidden = !isFloor;
     for (const button of floorButtons) setPressed(button, button.dataset.floor === floor);
     layout.toggleAttribute('data-map-selected', Boolean(map));
@@ -482,7 +598,16 @@ function renderCoverageMaps(maps, totalSeconds, releaseHash) {
       stage.setAttribute('aria-label', `${displayName} trajectory hotspots ${start}`);
       minimap.src = imagePath(asset);
     }
-    animation.show(asset, asset && imagePath(asset));
+    if (initialMap && asset) {
+      animation.show(null);
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting || mapObserver !== observer) return;
+        observer.disconnect();
+        animation.show(asset, imagePath(asset));
+      });
+      mapObserver = observer;
+      mapObserver.observe(stage);
+    } else animation.show(asset, asset && imagePath(asset));
   }
   for (const button of floorButtons) {
     const activateFloor = () => {
@@ -490,11 +615,10 @@ function renderCoverageMaps(maps, totalSeconds, releaseHash) {
       floor = button.dataset.floor;
       showCoverage('de_nuke', nuke.coverage_percent);
     };
-    button.addEventListener('pointerenter', event => {
+    button.onpointerenter = event => {
       if (event.pointerType === 'mouse') activateFloor();
-    });
-    button.addEventListener('focus', activateFloor);
-    button.addEventListener('click', activateFloor);
+    };
+    button.onfocus = button.onclick = activateFloor;
   }
   const options = [[null, {coverage_percent:allCoverage, pov_seconds:totalSeconds}], ...maps];
   let displayedMap;
@@ -504,14 +628,14 @@ function renderCoverageMaps(maps, totalSeconds, releaseHash) {
     showCoverage(map, map ? maps.find(([name]) => name === map)[1].coverage_percent : allCoverage);
   }
   function previewMap(map) {
-    if (displayedMap === map) return;
     previewCoverage(map);
     renderMatches(map);
   }
-  const mapPicker = select('minimap-maps');
-  mapPicker.addEventListener('pointerleave', event => {
-    if (event.pointerType === 'mouse') previewMap(mapFilter);
-  });
+  mapPicker.closest('.viewer-maps-layout').onpointerleave = event => {
+    if (event.pointerType !== 'mouse') return;
+    previewCoverage(mapFilter ?? initialMap);
+    renderMatches(mapFilter);
+  };
   const mapButtons = options.map(([map, info]) => {
     const name = map ? labelMap(map) : 'All';
     const hours = formatHours(info.pov_seconds);
@@ -537,16 +661,15 @@ function renderCoverageMaps(maps, totalSeconds, releaseHash) {
       }
       const asset = assetMap(map);
       if (displayedMap !== map) previewMap(map);
-      else if (asset && !animation.running) animation.show(asset, imagePath(asset));
+      else if (asset && animation && !animation.running) animation.show(asset, imagePath(asset));
     });
     return button;
   });
   mapPicker.replaceChildren(...mapButtons);
   showMapSelection = map => {
     for (const button of mapButtons) setPressed(button, button.dataset.map === (map ?? 'all'));
-    previewCoverage(map);
+    previewCoverage(map ?? initialMap);
   };
-  if (tiny) mapFilter = maps[0][0];
   showMapSelection(mapFilter);
 }
 
@@ -578,12 +701,28 @@ function renderDistribution(bins, chart) {
   chart.replaceChildren(...rows);
 }
 
-function renderReleaseStats(release) {
+function renderReleaseStats(release, weaponSample) {
   renderCoverageMaps(Object.entries(release.maps), release.pov_seconds, release.release_sha256);
   const sides = [['CT', '#80b9ff'], ['T', '#e8bf79']].map(([label, color]) =>
     ({label, color, value: release.teams[label].pov_seconds}));
   renderPie(sides, select('side-pie'), select('side-hours'));
-  renderWeaponStats(release.teams, release.weapon_names, release.capture_fps);
+  const activeFrames = weaponSample?.counts
+    ?? Object.fromEntries(Object.entries(release.teams).map(([side, team]) => [side, team.active_weapon_frames]));
+  const hasWeapons = activeFrames.CT && activeFrames.T;
+  const weaponNote = select('weapon-note');
+  weaponNote.hidden = hasWeapons && !weaponSample?.sampled_matches;
+  if (hasWeapons) {
+    if (weaponSample?.sampled_matches) weaponNote.textContent = `${weaponSample.sampled_matches} sampled matches`;
+    renderWeaponStats(activeFrames, release.weapon_names, release.capture_fps, weaponSample);
+  } else {
+    const weaponPreview = select('weapon-preview');
+    weaponPreview.removeAttribute('src');
+    weaponPreview.removeAttribute('poster');
+    weaponPreview.load();
+    select('weapon-sides').replaceChildren();
+    select('weapon-legend').replaceChildren();
+    weaponNote.textContent = 'Weapon stats unavailable';
+  }
   if (release.round_duration_distribution) {
     const {counts, bin_seconds: width} = release.round_duration_distribution;
     const binCount = Math.max(counts.length, Math.ceil(180 / width));
@@ -604,9 +743,13 @@ function renderReleaseStats(release) {
     select('duration-axis').replaceChildren(...axis);
     select('duration-card').hidden = false;
   }
-  if (release.alive_view_ticks) {
-    const total = release.alive_view_ticks.reduce((sum, ticks) => sum + ticks, 0);
-    const bins = release.alive_view_ticks.map((value, index) => {
+  const viewTicks = release.alive_view_ticks ?? release.captured_view_ticks;
+  if (viewTicks) {
+    const aliveOnly = Boolean(release.alive_view_ticks);
+    select('sync-caption').textContent = aliveOnly ? 'Simultaneous alive player views' : 'Simultaneous recorded player views';
+    select('sync-bars').setAttribute('aria-label', select('sync-caption').textContent);
+    const total = viewTicks.reduce((sum, ticks) => sum + ticks, 0);
+    const bins = viewTicks.map((value, index) => {
       const seconds = value / release.tick_rate;
       const hours = seconds > 0 && seconds < 3600 ? '<1 h' : `${formatHours(seconds)} h`;
       return {label:index + 1, value,
@@ -624,7 +767,8 @@ function renderReleaseStats(release) {
       observer.unobserve(entry.target);
     }
   }, {threshold: .1});
-  for (const card of stats.children) observer.observe(card);
+  statsObserver = observer;
+  for (const card of stats.children) if (!card.hidden) observer.observe(card);
 }
 
 function matchesForMap(map = mapFilter) {
@@ -661,7 +805,13 @@ function renderMatches(map = mapFilter) {
   select('page-next').disabled = !selected || visiblePage >= pages - 1;
 }
 
+function setPreviewNotes(cdnBacked) {
+  select('preview-note').hidden = !cdnBacked;
+  select('indexed-preview-note').hidden = cdnBacked || !usesIndexedPreview();
+}
+
 function playBundled(clip, name, autoplay = true) {
+  setPreviewNotes(true);
   showPreview(clip, name);
   resumeRoundVideo = autoplay;
   updateRoundPlayback();
@@ -688,6 +838,7 @@ new IntersectionObserver(([entry]) => {
 document.addEventListener('visibilitychange', updateRoundPlayback);
 
 async function chooseRound(index, {fullPOVs = false, startTime = 0, autoplay = true, deferUntilVisible = false} = {}) {
+  if (!match?.rounds.includes(index)) return;
   initialRoundObserver?.disconnect();
   initialRoundObserver = null;
   const request = ++roundRequest;
@@ -711,16 +862,30 @@ async function chooseRound(index, {fullPOVs = false, startTime = 0, autoplay = t
     playBundled({...cloud, startTime, autoplay}, name, autoplay);
     return;
   }
-  const bundled = [firstMatchPreview, opening].find(clip => clip.match_id === match.match_id && clip.round_idx === index);
+  const bundled = displayedRelease === '1k' && [firstMatchPreview, opening].find(clip => clip.match_id === match.match_id && clip.round_idx === index);
   if (bundled && (!api || bundled === opening)) {
     playBundled(bundled, name);
-  } else if (api) {
+  } else if (api || usesIndexedPreview()) {
+    setPreviewNotes(false);
     const grid = select('round-grid');
     const player = new RoundPlayer({
-      grid, match:match.match_id, round:index, weapons:data.weapons,
+      grid, release:displayedRelease, match:match.match_id, round:index, weapons:data.weapons,
+      indexed: usesIndexedPreview(),
       onAudio: playing => { nativeAudio = playing; select('mute').textContent = playing ? 'Mute' : 'Unmute'; },
       onTime: setTimeline,
       onPlaybackChange: setPlaybackButton,
+      onDepth(ready, preparing) {
+        const button = select('round-depth');
+        button.hidden = !ready && !preparing;
+        button.disabled = !ready;
+        button.title = preparing ? 'Preparing depth previews…' : '';
+        setPressed(button, nativePlayer.depth);
+      },
+      onEvents(events) {
+        if (nativePlayer !== player) return;
+        roundMarkerData = {events, firstTick:player.options.startTick, duration:player.duration};
+        drawRoundMarkers();
+      },
       onMasks(ready, preparing) {
         const button = select('round-masks');
         button.hidden = !ready && !preparing;
@@ -730,19 +895,27 @@ async function chooseRound(index, {fullPOVs = false, startTime = 0, autoplay = t
     });
     nativePlayer = player;
     player.setRate(playbackSpeeds[speedIndex]);
+    player.setHUD(layers.hud);
     try {
       await player.load();
       if (nativePlayer !== player) return;
       grid.hidden = false;
+      select('round-hud').hidden = false;
+      if (player.indexed) {
+        const boxes = select('round-boxes');
+        boxes.disabled = false;
+        boxes.removeAttribute('title');
+        if (layers.boxes) boxes.onclick();
+      }
       setRoundControlsReady(true);
       showPreviewStatus(name);
-      showRoundEvents(match.match_id, index, player.options.startTick, player.duration, () => nativePlayer === player);
     } catch {
       if (nativePlayer !== player) return;
       if (bundled) playBundled(bundled, name);
       else showPreview(null, name, 'Preview unavailable');
     }
   } else {
+    setPreviewNotes(false);
     showPreview(null, name, 'Preview unavailable');
   }
 }
@@ -865,6 +1038,7 @@ function showPreview(clip, label, message = clip ? loadingPreview : label) {
   }
   select('round-grid').hidden = true;
   select('round-hud').hidden = !cloudLayers;
+  select('round-depth').hidden = true;
   select('round-masks').hidden = !clip?.masked;
   select('round-masks').disabled = false;
   for (const name of ['masks', 'boxes']) setLayerLoading(name, false);
@@ -1022,15 +1196,41 @@ select('round-masks').onclick = () => {
     return;
   }
   if (!nativePlayer) return;
-  nativePlayer.setMasks(!nativePlayer.masked);
+  nativePlayer.setMode(nativePlayer.masked ? 'rgb' : 'rgb-masks');
+  setPressed(select('round-depth'), false);
+  setPressed(select('round-masks'), nativePlayer.masked);
+};
+select('round-depth').onclick = () => {
+  if (!nativePlayer) return;
+  nativePlayer.setMode(nativePlayer.depth ? 'rgb' : 'depth');
+  setPressed(select('round-depth'), nativePlayer.depth);
   setPressed(select('round-masks'), nativePlayer.masked);
 };
 for (const layer of ['hud','boxes']) {
   const button = select('round-' + layer);
   button.onclick = () => {
+    if (layer === 'boxes' && nativePlayer?.indexed) {
+      const player = nativePlayer;
+      const enabled = !player.showBoxes;
+      layers.boxes = enabled;
+      setLayerLoading('boxes', enabled);
+      player.setBoxes(enabled).then(() => {
+        if (nativePlayer === player) setPressed(button, player.showBoxes);
+      }, () => {
+        if (nativePlayer !== player) return;
+        player.setBoxes(false);
+        layers.boxes = false;
+        setPressed(button, false);
+        button.title = 'Bounding boxes unavailable for this preview';
+      }).finally(() => {
+        if (nativePlayer === player) setLayerLoading('boxes', false);
+      });
+      return;
+    }
     layers[layer] = !layers[layer];
     setPressed(button, layers[layer]);
     cloudLayers?.setLayers(layers);
+    if (layer === 'hud') nativePlayer?.setHUD(layers.hud);
   };
 }
 select('cloud-cells').addEventListener('layer-unavailable', event => {
@@ -1071,10 +1271,10 @@ select('low-bandwidth').onclick = () => {
 };
 
 async function updateStatus(id) {
-  if (id !== generation || !api) return;
+  if (id !== generation || !api || usesIndexedPreview()) return;
   try {
-    const query = new URLSearchParams({release:tiny ? 'recon' : subset});
-    const response = await fetch(`${api}/api/viewer-matches?${query}`, {signal: AbortSignal.timeout(8000)});
+    const query = new URLSearchParams({release:previewRelease()});
+    const response = await fetch(`/__dev/round-preview/availability?${query}`, {signal: AbortSignal.timeout(8000)});
     if (!response.ok) throw new Error('Dashboard unavailable');
     const status = await response.json();
     if (id !== generation) return;
@@ -1089,44 +1289,157 @@ async function updateStatus(id) {
   if (id === generation) refreshTimer = setTimeout(() => updateStatus(id), 15000);
 }
 
-async function loadViewer() {
-  const id = ++generation;
-  clearTimeout(refreshTimer);
-  mapFilter = null;
-  data = match = round = null;
-  roundLookup.disabled = copyRoundButton.disabled = true;
-  page = 0;
-  renderMatches();
-  select('feed').textContent = '';
-  showPreview(null, '');
+function selectRelease(subset) {
+  clearTimeout(subsetTimer);
+  selectedRelease = subset;
+  for (const [key, button] of releaseButtons) setPressed(button, key === subset);
+  loadViewer(subset);
+}
+
+window.addEventListener('hashchange', () => {
+  const subset = releaseFromHash();
+  if (subset) selectRelease(subset);
+});
+
+function renderSubsetButtons() {
+  const picker = select('subset-picker');
+  const buttons = viewerReleaseOrder.map(id => {
+    const release = releases[id];
+    const button = element('button', null, 'viewer-subset');
+    button.type = 'button';
+    button.dataset.subset = id;
+    const modalities = element('span', null, 'viewer-subset-tags');
+    modalities.setAttribute('aria-label', 'Modalities');
+    modalities.append(...release.modalities.map(label => element('span', label)));
+    const maps = element('span', null, 'viewer-subset-tags viewer-subset-maps');
+    maps.setAttribute('aria-label', 'Maps');
+    for (const map of release.maps) {
+      const tag = element('span', labelMap(map));
+      tag.style.setProperty('--map-ink', mapColors[map]);
+      maps.append(tag);
+    }
+    const title = element('span', null, 'viewer-subset-title');
+    title.append(element('strong', release.name));
+    if (release.size) {
+      const size = element('span', release.size, 'viewer-subset-size');
+      size.title = release.sizeDescription;
+      title.append(size);
+    }
+    button.append(title, modalities, maps);
+    releaseButtons.set(id, button);
+    button.onpointerenter = event => {
+      if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+      clearTimeout(subsetTimer);
+      subsetTimer = setTimeout(() => loadViewer(id), 100);
+    };
+    button.onclick = () => selectRelease(id);
+    setPressed(button, id === selectedRelease);
+    return button;
+  });
+  picker.replaceChildren(...buttons);
+  picker.onpointerleave = () => {
+    clearTimeout(subsetTimer);
+    loadViewer(selectedRelease);
+  };
+  picker.onkeydown = event => {
+    if (event.key !== 'Escape') return;
+    clearTimeout(subsetTimer);
+    loadViewer(selectedRelease);
+  };
+  for (const id of viewerReleaseOrder) loadRelease(id).catch(() => {});
+}
+
+async function loadViewer(subset) {
+  if (subset === pendingRelease) return;
+  const request = ++subsetRequest;
+  const stats = select('release-stats');
+  if (subset === displayedRelease) {
+    pendingRelease = undefined;
+    stats.removeAttribute('aria-busy');
+    return;
+  }
+  pendingRelease = subset;
+  stats.setAttribute('aria-busy', 'true');
   try {
-    const [release, matchRounds, pilot] = await Promise.all([
-      tiny ? readJSON('data/coverage/release-tiny.json') : releaseMetadata,
-      readJSON('data/match-rounds.json').catch(() => null), cloudPilot,
+    const [release, matchRounds, pilot, weaponSample, sharedRounds] = await Promise.all([
+      loadRelease(subset),
+      loadMatchRounds(subset),
+      subset === '1k' ? cloudPilot : null,
+      subset === '1k' ? null : readJSON(`data/coverage/weapons-${subset}.json`).catch(() => null),
+      subset === '10k' ? oneKRounds : null,
     ]);
-    if (id !== generation) return;
+    if (request !== subsetRequest) return;
+    if (data && match) roundSelections.set(displayedRelease, {matchId:match.match_id, round, map:mapFilter, page});
+    displayedRelease = subset;
+    for (const [key, button] of releaseButtons) button.toggleAttribute('data-previewed', key === subset);
+    const id = ++generation;
+    ++roundRequest;
+    initialRoundObserver?.disconnect();
+    initialRoundObserver = null;
+    clearTimeout(refreshTimer);
+    stopCoverage?.();
+    statsObserver?.disconnect();
+    weaponObserver?.disconnect();
+    select('weapon-preview').pause();
+    select('duration-card').hidden = select('sync-card').hidden = true;
+    mapFilter = null;
+    data = match = round = null;
+    roundLookup.value = '';
+    select('round-lookup-status').textContent = '';
+    roundLookup.disabled = copyRoundButton.disabled = true;
+    page = 0;
+    select('feed').textContent = '';
+    showPreview(null, '');
+    const matches = release.matches.map(([match_id, map, rounds]) => ({match_id, map, rounds}));
+    const ready = subset === '1k' ? new Map([[opening.match_id, [opening.round_idx]], [firstMatchPreview.match_id, [firstMatchPreview.round_idx]]]) : new Map();
+    if (sharedRounds) {
+      for (const row of matches) {
+        const shared = sharedRounds.get(row.match_id);
+        const rounds = shared ? row.rounds.filter(index => shared.has(index)) : [];
+        if (rounds.length) ready.set(row.match_id, rounds);
+      }
+      matches.sort((a, b) => Number(ready.has(b.match_id)) - Number(ready.has(a.match_id)));
+    }
     data = {
-      ready: new Map([[opening.match_id, [opening.round_idx]], [firstMatchPreview.match_id, [firstMatchPreview.round_idx]]]),
+      ready,
       weapons: release.weapon_names,
       cloudPilot: pilot,
       matchRounds: matchRounds?.release_sha256 === release.release_sha256 ? matchRounds : null,
-      matches: release.matches.map(([match_id, map, rounds]) => ({
-        match_id, map, rounds,
-      })),
+      matches,
     };
-    select('feed').textContent = '';
+    const saved = roundSelections.get(subset);
+    mapFilter = saved?.map ?? null;
     renderOverview(release);
-    if (release.teams) renderReleaseStats(release);
-    const requested = data.matches.find(row => row.match_id === localOptions.get('match'));
-    const first = requested ?? data.matches.find(row => row.match_id === (pilot?.defaultMatch ?? pilot?.match)) ?? data.matches[0];
-    if (first) page = Math.floor(data.matches.indexOf(first) / pageSize);
+    select('tiny-details').hidden = subset !== 'tiny';
+    setPreviewNotes(true);
+    renderReleaseStats(release, subset === 'tiny' && weaponSample?.release_sha256 !== release.release_sha256 ? null : weaponSample);
+    const requested = data.matches.find(row => row.match_id === (saved?.matchId ?? localOptions.get('match')));
+    const preferShared = subset === '10k' && ready.size > 0;
+    const defaultMatch = preferShared ? matches[0].match_id : release.preview_match ?? pilot?.defaultMatch ?? pilot?.match;
+    const first = requested ?? matches.find(row => row.match_id === defaultMatch) ?? matches[0];
+    if (first) page = saved?.page ?? Math.floor(matchesForMap().indexOf(first) / pageSize);
     renderMatches();
-    if (first) chooseMatch(first, first.rounds[0], {deferUntilVisible: !requested});
-    else showSample();
+    if (first) {
+      const previewRound = preferShared ? ready.get(first.match_id)?.[0]
+        : first.match_id === defaultMatch ? release.preview_round : null;
+      chooseMatch(first, saved?.round ?? previewRound ?? first.rounds[0], {deferUntilVisible:true});
+    }
+    else if (subset === '1k') showSample();
     roundLookup.disabled = !data.matches.length;
     updateStatus(id);
   } catch {
-    select('feed').textContent = 'Overview data unavailable';
+    if (request !== subsetRequest) return;
+    if (displayedRelease === subset) displayedRelease = null;
+    if (displayedRelease && selectedRelease === subset) {
+      selectedRelease = displayedRelease;
+      for (const [key, button] of releaseButtons) setPressed(button, key === selectedRelease);
+    }
+    select('feed').textContent = 'Overview unavailable. Select the subset to retry.';
+  } finally {
+    if (request === subsetRequest) {
+      pendingRelease = undefined;
+      stats.removeAttribute('aria-busy');
+    }
   }
 }
 
@@ -1176,7 +1489,8 @@ copyRoundButton.addEventListener('click', async () => {
     select('round-lookup-status').textContent = 'Copy the selected ID';
   }
 });
-loadViewer();
+renderSubsetButtons();
+loadViewer(selectedRelease);
 
 const modalityVideo = document.querySelector('[data-feature-video]');
 const featureStartFrame = Number(modalityVideo.dataset.sourceStartFrame ?? 0);

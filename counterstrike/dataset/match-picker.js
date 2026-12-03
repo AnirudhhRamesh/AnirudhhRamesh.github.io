@@ -20,7 +20,7 @@ function outcomeText([winner, reason]) {
   return `${winner} win · ${reasons[reason] ?? 'Round ended'}`;
 }
 
-export function createMatchPicker({grid, popup, labelMap, onSelect, allowLocalPreviews, cloudPreview}) {
+export function createMatchPicker({grid, popup, labelMap, onSelect, allowLocalPreviews, cloudPreview, localPreview}) {
   const title = popup.querySelector('[data-preview-round]');
   const result = popup.querySelector('[data-preview-outcome]');
   const video = popup.querySelector('video');
@@ -75,10 +75,12 @@ export function createMatchPicker({grid, popup, labelMap, onSelect, allowLocalPr
     const cloud = await cloudPreview?.(id, index);
     if (cloud) return {url: cloud.hover, poster: cloud.poster};
     const key = `${id}-${index}`;
-    if (metadata?.previews[id]?.includes(index)) {
+    if (metadata?.previews?.[id]?.includes(index)) {
       return {url: siteVideo(`data/match-previews/${key}.mp4`), poster: `data/match-previews/${key}.jpg`};
     }
     if (cached.has(key)) return cached.get(key);
+    const current = await localPreview?.(id, index, signal);
+    if (current) return current;
     if (!local) return {unavailable: 'Preview unavailable'};
 
     const query = new URLSearchParams({match: id, round: index, style: 'site'});

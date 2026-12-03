@@ -1,6 +1,7 @@
 const spawnHold = 420;
 const endHold = 360;
 const pointDuration = 18;
+const trailLength = 8;
 const teamColors = {T: '#e8bf79', CT: '#80b9ff'};
 
 function loadImage(url) {
@@ -72,7 +73,7 @@ function areaVisits(players, areaAt, hold) {
   return [...visits.values()].sort((a, b) => a.time - b.time);
 }
 
-export function createTrajectoryReveal(canvas, heatmap, releaseHash, areas, prefix = '') {
+export function createTrajectoryReveal(canvas, heatmap, releaseHash, areas, pathPrefix = '', hasHeatmap = Boolean(areas)) {
   const context = canvas.getContext('2d');
   const size = canvas.width;
   const makeLayer = () => {
@@ -93,7 +94,7 @@ export function createTrajectoryReveal(canvas, heatmap, releaseHash, areas, pref
     running = false;
     canvas.hidden = true;
     heatmap.hidden = false;
-    areas.finishReveal();
+    areas?.finishReveal();
   }
 
   function readMap(map, heatmapUrl) {
@@ -101,7 +102,7 @@ export function createTrajectoryReveal(canvas, heatmap, releaseHash, areas, pref
       const files = Promise.all([
         loadImage(`data/coverage/${map}-outline.webp`),
         loadImage(heatmapUrl),
-        fetch(`data/coverage/${prefix}${map}-paths.json?v=team-spawns`).then(response => {
+        fetch(`data/coverage/${pathPrefix}${map}-paths.json?v=heatmap-reveal`).then(response => {
           if (!response.ok) throw new Error('Trajectories unavailable');
           return response.json();
         }),
@@ -117,7 +118,7 @@ export function createTrajectoryReveal(canvas, heatmap, releaseHash, areas, pref
   async function show(map, heatmapUrl) {
     stop();
     const animate = Boolean(map && !motion.matches && context && visited && revealed && trails);
-    const areaData = areas.show(map, animate);
+    const areaData = areas?.show(map, animate);
     if (!animate) return;
     const current = selection;
     running = true;
@@ -153,7 +154,7 @@ export function createTrajectoryReveal(canvas, heatmap, releaseHash, areas, pref
         const blend = fade * fade * (3 - 2 * fade);
         const first = nextVisit;
         while (nextVisit < visits.length && visits[nextVisit].time <= elapsed) nextVisit++;
-        areas.reveal(visits.slice(first, nextVisit), elapsed, blend);
+        areas?.reveal(visits.slice(first, nextVisit), elapsed, blend);
 
         trails.clearRect(0, 0, size, size);
         for (const player of players) {
@@ -164,7 +165,7 @@ export function createTrajectoryReveal(canvas, heatmap, releaseHash, areas, pref
           if (next < player.last) {
             trails.strokeStyle = `${player.color}b3`;
             trails.fillStyle = player.color;
-            drawSegment(trails, player.path, Math.max(0, next - 8), next);
+            drawSegment(trails, player.path, Math.max(0, next - trailLength), next);
             const [x, y] = pointAt(player.path, next);
             trails.beginPath();
             trails.arc(x, y, 2.5, 0, Math.PI * 2);
@@ -180,15 +181,17 @@ export function createTrajectoryReveal(canvas, heatmap, releaseHash, areas, pref
         revealed.globalCompositeOperation = 'source-in';
         revealed.drawImage(final, 0, 0, size, size);
         revealed.globalCompositeOperation = 'source-over';
-        trails.globalCompositeOperation = 'destination-in';
-        trails.drawImage(outline, 0, 0, size, size);
-        trails.globalCompositeOperation = 'source-over';
+        if (hasHeatmap) {
+          trails.globalCompositeOperation = 'destination-in';
+          trails.drawImage(outline, 0, 0, size, size);
+          trails.globalCompositeOperation = 'source-over';
+        }
 
         context.clearRect(0, 0, size, size);
-        context.globalAlpha = 1 - blend;
+        context.globalAlpha = hasHeatmap ? 1 - blend : 1;
         context.drawImage(outline, 0, 0, size, size);
         context.globalAlpha = 1;
-        context.drawImage(revealed.canvas, 0, 0);
+        if (hasHeatmap) context.drawImage(revealed.canvas, 0, 0);
         context.globalAlpha = Math.max(0, Math.min(1, (pathEnd - elapsed) / 300));
         context.drawImage(trails.canvas, 0, 0);
         context.globalAlpha = 1;

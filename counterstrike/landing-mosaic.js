@@ -1,4 +1,4 @@
-import {attachMosaicPreview} from './mosaic-preview.js';
+import {attachMosaicPreview} from './mosaic-preview.js?v=fast-hover';
 import {mosaicClipIndex,mosaicGap,coreReleaseCell} from './mosaic-layout.js';
 import {createMosaicGPU} from './mosaic-gpu.js?v=compact-mosaic';
 import {siteVideo} from './shared/site-media.js';
@@ -7,10 +7,9 @@ import {siteVideo} from './shared/site-media.js';
 const mediaURL = (dataset, name) => dataset === '1k'
   ? siteVideo(`cs${dataset}/media/${name}`, import.meta.url)
   : new URL(`cs${dataset}/media/${name}`, import.meta.url).href;
-import {smoothJourney, zoomJourney as zoomBetween, TENTH_K, ONE_K as oneK, TEN_K as tenK, JOURNEY_DURATION as duration, REVEAL_DURATION as revealDuration, journeyViewAt, CENTER_STAGES, CENTER_TITLE_MS, CENTER_JOURNEY_MS, centerJourneyAt, ONE_K_JOURNEY_MS, ONE_K_STAGES, oneKJourneyAt} from './mosaic-journey.js';
+import {smoothJourney, zoomJourney as zoomBetween, TENTH_K, ONE_K as oneK, TEN_K as tenK, JOURNEY_DURATION as duration, REVEAL_DURATION as revealDuration, journeyViewAt, CENTER_STAGES, CENTER_TITLE_MS, CENTER_JOURNEY_MS, centerJourneyAt, ONE_K_JOURNEY_MS, ONE_K_STAGES, oneKJourneyAt, TEN_K_JOURNEY_MS, TEN_K_STAGES, tenKJourneyAt} from './mosaic-journey.js?v=wide-10k';
 
 const GRID_FADE_MS = 1050;
-const STAGE_LABELS = {'01k': 'CounterStrike-0.1K', '1k': 'CS-1K', '10k': 'CS-10K', '25k': 'CS-25K'};
 const MAX_ZOOM_FRAME_MS = 50;
 const FILM_TITLE_SLIDE_START = CENTER_TITLE_MS - 880;
 
@@ -25,10 +24,14 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
   const centered = scene.hasAttribute('data-center-journey');
   const corner = journey && !centered;
   const oneKRelease = scene.dataset.datasetJourney === '1k';
+  const tenKRelease = scene.dataset.datasetJourney === '10k';
   const baseDataset = oneKRelease || scene.dataset.mosaicLanding === '1k' ? '1k' : '10k';
-  const mixedDatasets = journey && baseDataset !== '1k';
+  const mixedDatasets = journey && baseDataset !== '1k' && !tenKRelease;
   const featuredDataset = journey ? '1k' : baseDataset;
   const filmCapture = new URLSearchParams(location.search).has('filmCapture');
+  const stagedAtlas = tenKRelease && centered && !filmCapture;
+  const atlasGrid = TEN_K_STAGES.at(-1).columns;
+  const sharpGrid = TEN_K_STAGES[1].columns;
   const compactGrid = oneKRelease && centered && !filmCapture ? ONE_K_STAGES[0].columns : 0;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const surface = scene.querySelector('.zoom-mosaic-surface');
@@ -36,13 +39,14 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
   surface.dataset.mixedDatasets = String(mixedDatasets);
   const stage = scene.querySelector(journey ? '.journey-frame' : '.landing-stage');
   let canvas = document.createElement('canvas');
-  const gpu = createMosaicGPU(canvas, journey, centered ? [0, 0, 0] : [3/255,7/255,9/255], centered, compactGrid);
-  if (!gpu) canvas = document.createElement('canvas');
-  const context = gpu ? null : canvas.getContext('2d', {alpha: false});
-  surface.dataset.renderer = gpu ? 'webgl' : 'canvas2d';
+  const gpu = stagedAtlas ? null : createMosaicGPU(canvas, journey, centered ? [0, 0, 0] : [3/255,7/255,9/255], centered, compactGrid);
+  if (!gpu && !stagedAtlas) canvas = document.createElement('canvas');
+  const context = gpu || stagedAtlas ? null : canvas.getContext('2d', {alpha: false});
+  surface.dataset.renderer = stagedAtlas ? 'video' : gpu ? 'webgl' : 'canvas2d';
   const video = document.createElement('video');
   video.className = 'zoom-featured';
-  if (!compactGrid) video.poster = centered ? new URL('media/segment-01-poster.webp?v=before-turn', import.meta.url).href : mediaURL(featuredDataset, 'intro-p03.jpg');
+  if (stagedAtlas) video.poster = mediaURL(baseDataset, 'mosaic-opener.webp');
+  else if (!compactGrid || tenKRelease) video.poster = centered ? new URL('media/segment-01-poster.webp?v=before-turn', import.meta.url).href : mediaURL(featuredDataset, 'intro-p03.jpg');
   video.muted = true;
   video.crossOrigin = 'anonymous';
   video.loop = !centered;
@@ -52,25 +56,49 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
   const featured = document.createElement('div');
   featured.className = 'zoom-featured-wrap';
   featured.append(video);
-  surface.prepend(canvas, featured);
+  if (stagedAtlas) surface.prepend(featured);
+  else surface.prepend(canvas, featured);
   const mosaicVideo = document.createElement('video');
   mosaicVideo.muted = true;
   mosaicVideo.crossOrigin = 'anonymous';
   mosaicVideo.loop = true;
   mosaicVideo.playsInline = true;
   mosaicVideo.preload = 'none';
-  const mosaicURL = mediaURL(baseDataset, compactGrid ? 'mosaic-1k.mp4' : 'mosaic-clean.mp4');
+  const mosaicURL = mediaURL(baseDataset, stagedAtlas ? 'mosaic-stages.mp4?v=stable-10k' : compactGrid ? 'mosaic-1k.mp4' : 'mosaic-clean.mp4');
+  const posterURL = mediaURL(baseDataset, stagedAtlas ? 'mosaic-stages.webp?v=wide-10k' : compactGrid ? 'mosaic-1k.webp' : 'mosaic-clean.webp');
   const webOpener = video.canPlayType('video/mp4; codecs="av01.0.05M.08"')
     ? 'segment-01-sharp-av1.mp4' : 'segment-01-web.mp4';
-  const openerFile = compactGrid ? webOpener : 'segment-01.mp4?v=before-turn';
-  const openerURL = siteVideo(`media/${openerFile}`, import.meta.url);
-  const mosaicLoop = compactGrid ? document.createElement('div') : null;
+  const openerFile = compactGrid || tenKRelease ? webOpener : 'segment-01.mp4?v=before-turn';
+  const openerURL = stagedAtlas ? mediaURL(baseDataset, 'mosaic-opener.mp4?v=fade-to-black') : siteVideo(`media/${openerFile}`, import.meta.url);
+  const mosaicLoop = compactGrid || stagedAtlas ? document.createElement('div') : null;
+  const sharpCore = stagedAtlas ? document.createElement('div') : null;
+  const sharpVideo = stagedAtlas ? document.createElement('video') : null;
+  const mosaicPoster = stagedAtlas ? document.createElement('img') : null;
+  const sharpPoster = stagedAtlas ? document.createElement('img') : null;
   if (mosaicLoop) {
     mosaicLoop.className = 'zoom-mosaic-loop';
     mosaicLoop.setAttribute('aria-hidden', 'true');
-    mosaicLoop.style.setProperty('--cell', `${100 / compactGrid}%`);
+    if (stagedAtlas) {
+      mosaicLoop.classList.add('zoom-mosaic-stages');
+      mosaicPoster.className = 'zoom-mosaic-poster';
+      mosaicPoster.decoding = 'async';
+      mosaicPoster.alt = '';
+      mosaicPoster.src = posterURL;
+      mosaicLoop.append(mosaicPoster);
+      surface.dataset.atlasGrid = atlasGrid;
+    } else mosaicLoop.style.setProperty('--cell', `${100 / compactGrid}%`);
     mosaicLoop.append(mosaicVideo);
-    canvas.after(mosaicLoop);
+    if (sharpCore) {
+      sharpCore.className = 'zoom-mosaic-core';
+      sharpCore.style.setProperty('--core-fraction', sharpGrid / atlasGrid);
+      sharpPoster.className = 'zoom-mosaic-poster';
+      sharpPoster.decoding = 'async';
+      sharpPoster.alt = '';
+      sharpVideo.loop = sharpVideo.muted = sharpVideo.playsInline = true;
+      sharpCore.append(sharpPoster, sharpVideo);
+      mosaicLoop.append(sharpCore);
+    }
+    featured.before(mosaicLoop);
   } else {
     mosaicVideo.src = mosaicURL;
   }
@@ -100,7 +128,7 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
   let height = 1;
   let displayWidth = 1;
   let paintedFrames = 0;
-  const totalDuration = oneKRelease ? ONE_K_JOURNEY_MS : centered ? CENTER_JOURNEY_MS : duration + revealDuration;
+  const totalDuration = tenKRelease ? TEN_K_JOURNEY_MS : oneKRelease ? ONE_K_JOURNEY_MS : centered ? CENTER_JOURNEY_MS : duration + revealDuration;
   let elapsed = 0;
   let startedAt = null;
   let lastZoomFrame = 0;
@@ -109,9 +137,18 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
   let openerTimeout = null;
   let openerRequested = false;
   let gridFadeStart = null;
-  const stageLabel = scene.querySelector('[data-stage-label]');
+  let lastWhiteout = null;
+  let lastRailPos = null;
+  let lastRailReveal = null;
+  let lastSharpPlaying = null;
+  let lastSharpVisible = null;
+  let lastNativeLoop = null;
+  surface.dataset.anchor = corner ? 'lower-left' : 'center';
+  const rail = scene.querySelector('.journey-rail');
+  const railSteps = [...rail?.querySelectorAll('.dataset-stop') ?? []];
+  const stageTag = scene.querySelector('[data-stage-tag]');
   const scaleMarkers = [...scene.querySelectorAll('[data-scale-mark]')]
-    .filter(marker => !filmCapture || marker.dataset.scaleMark !== '01k');
+    .filter(marker => !filmCapture || marker.dataset.scaleMark !== '0.1k');
   const readMore = centered ? document.querySelector('.dataset-read-more') : null;
   function setPreviewReady(ready) {
     if (surface.dataset.previewReady === String(ready)) return;
@@ -131,18 +168,25 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
 
   function startClock() {
     if (!openerFinished) return;
+    if (stagedAtlas && !atlasReady && mosaicVideo.readyState < 2) return;
     if (!filmCapture && journey && playing && visible && (atlasReady || centered) && (centered || video.readyState >= 2) && !document.hidden && !reduced.matches && startedAt === null && elapsed < totalDuration) startedAt = performance.now();
   }
 
   function playFeatured() {
     if (centered && openerFinished) return;
-    if (compactGrid && !openerRequested) {
+    if ((compactGrid || tenKRelease) && !openerRequested) {
       openerRequested = true;
-      bufferedVideo(openerURL, 12000, 'high').then(src => {
-        if (openerFinished) return URL.revokeObjectURL(src);
-        video.src = src;
-        playback();
-      }, () => finishOpener(true));
+      if (stagedAtlas) {
+        video.preload = 'auto';
+        video.src = openerURL;
+        openerTimeout = setTimeout(() => finishOpener(true), 12000);
+      } else {
+        bufferedVideo(openerURL, 12000, 'high').then(src => {
+          if (openerFinished) return URL.revokeObjectURL(src);
+          video.src = src;
+          playback();
+        }, () => finishOpener(true));
+      }
     }
     if (video.src && video.paused && !video.ended) video.play().catch(error => {
       if (centered && error.name === 'NotAllowedError') finishOpener(true);
@@ -150,7 +194,13 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
   }
 
   function loadMosaic() {
-    if (!compactGrid || mosaicVideo.src || mosaicDownload || mosaicRetry || mosaicAttempts >= 2) return;
+    if (mosaicVideo.src) return;
+    if (stagedAtlas) {
+      mosaicVideo.preload = 'auto';
+      mosaicVideo.src = mosaicURL;
+      return;
+    }
+    if (!compactGrid || mosaicDownload || mosaicRetry || mosaicAttempts >= 2) return;
     mosaicAttempts++;
     // Buffer the short loop once so it can wrap without waiting on another range request.
     mosaicDownload = bufferedVideo(mosaicURL, 90000, 'low')
@@ -167,7 +217,7 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
 
   function requestAtlas() {
     if (atlas.src) return;
-    atlas.src = mediaURL(baseDataset, compactGrid ? 'mosaic-1k.webp' : 'mosaic-clean.webp');
+    atlas.src = posterURL;
     if (coreAtlas) {coreAtlas.src = mediaURL('1k', 'mosaic-clean.webp'); coreAtlas.decode().then(()=>{atlasReady=atlas.complete&&atlas.naturalWidth>0;lastSignature='';startClock();schedule()}).catch(()=>{});}
     atlas.decode().then(() => {
       atlasReady = !mixedDatasets || (coreAtlas.complete && coreAtlas.naturalWidth > 0);
@@ -191,6 +241,7 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
       const grid = small ? oneK : tenK;
       return {columns: zoomBetween(1, grid.columns, t), rows: zoomBetween(1, grid.rows, t), whiteout: 0, phase: small ? '1k' : '10k'};
     }
+    if (tenKRelease) return tenKJourneyAt(elapsedTime(), reduced.matches);
     if (oneKRelease) return oneKJourneyAt(elapsedTime(), reduced.matches);
     if (centered) return centerJourneyAt(elapsedTime(), reduced.matches);
     return journeyViewAt(elapsedTime(), reduced.matches);
@@ -200,7 +251,7 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
     if (!centered || startedAt === null) return;
     const now = performance.now();
     const requested = elapsed + now - startedAt;
-    const stages = oneKRelease ? ONE_K_STAGES : CENTER_STAGES;
+    const stages = tenKRelease ? TEN_K_STAGES : oneKRelease ? ONE_K_STAGES : CENTER_STAGES;
     const stage = stages.find(({start, settle}) =>
       requested > CENTER_TITLE_MS + start && lastZoomFrame < CENTER_TITLE_MS + settle);
     if (stage) {
@@ -226,23 +277,47 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
     const view = viewAt(value);
     if (view.columns > 1.01) requestAtlas();
     const liveMosaic = !reduced.matches && mosaicVideo.readyState >= 2 && (!mixedDatasets || coreVideo.readyState >= 2);
-    const tick = liveMosaic ? mosaicFrame : 0;
+    const tick = liveMosaic && !stagedAtlas ? mosaicFrame : 0;
     let mosaicOpacity = 1;
     if (centered) {
       const elapsed = elapsedTime();
-      featured.hidden = reduced.matches || (filmCapture ? elapsed >= FILM_TITLE_SLIDE_START : openerFinished);
       const showGrid = elapsed >= CENTER_TITLE_MS;
       const ready = atlasReady || liveMosaic;
       if (showGrid && ready && gridFadeStart === null) gridFadeStart = performance.now();
       const fadeTime = filmCapture ? elapsed - CENTER_TITLE_MS : performance.now() - gridFadeStart;
       mosaicOpacity = reduced.matches ? 1 : showGrid && ready ? smoothJourney(fadeTime / GRID_FADE_MS) : 0;
-      canvas.style.opacity = mosaicOpacity;
+      featured.hidden = reduced.matches || (filmCapture ? elapsed >= FILM_TITLE_SLIDE_START : openerFinished);
+      if (stagedAtlas) {
+        mosaicLoop.style.opacity = mosaicOpacity;
+        mosaicLoop.style.transform = `translate3d(0, 0, 0) scale(${(atlasGrid / view.columns).toFixed(5)})`;
+        const playWide = !reduced.matches && view.columns > sharpGrid;
+        if (playWide && mosaicVideo.src && mosaicVideo.paused) mosaicVideo.play().catch(() => {});
+        const widePlaying = liveMosaic && !mosaicVideo.paused && mosaicVideo.currentTime > 0;
+        const fadeSpan = 0.6;
+        const early = !reduced.matches && (view.columns < sharpGrid + fadeSpan || !widePlaying);
+        sharpCore.style.opacity = early ? 1 - (widePlaying ? smoothJourney((view.columns - sharpGrid) / fadeSpan) : 0) : 0;
+        if (lastSharpVisible !== early) {
+          lastSharpVisible = early;
+          sharpCore.style.visibility = early ? 'visible' : 'hidden';
+        }
+        // Never decode both the 2912x1638 core video and 1920x1080 wide video at once.
+        if (!early || widePlaying) sharpVideo.pause();
+        else if (showGrid && sharpVideo.src && sharpVideo.paused) sharpVideo.play().catch(() => {});
+        const sharpPlaying = early && sharpVideo.readyState >= 2;
+        if (lastSharpPlaying !== sharpPlaying) {
+          lastSharpPlaying = sharpPlaying;
+          sharpCore.toggleAttribute('data-playing', sharpPlaying);
+        }
+      } else canvas.style.opacity = mosaicOpacity;
       if (!filmCapture && showGrid && ready && mosaicOpacity < 1) schedule();
     }
-    const nativeLoop = Boolean(mosaicLoop && liveMosaic && mosaicOpacity === 1 &&
-      view.columns === compactGrid && mosaicVideo.currentTime > 0);
-    mosaicLoop?.toggleAttribute('data-playing', nativeLoop);
-    if (stageLabel) stageLabel.hidden = view.columns <= 1 || mosaicOpacity === 0;
+    const nativeLoop = Boolean(mosaicLoop && liveMosaic &&
+      (stagedAtlas ? (view.columns > sharpGrid && !mosaicVideo.paused && mosaicVideo.currentTime > 0)
+        : (mosaicOpacity === 1 && view.columns === compactGrid && mosaicVideo.currentTime > 0)));
+    if (mosaicLoop && lastNativeLoop !== nativeLoop) {
+      lastNativeLoop = nativeLoop;
+      mosaicLoop.toggleAttribute('data-playing', nativeLoop);
+    }
     const signature = `${width}:${height}:${view.columns.toFixed(4)}:${view.rows.toFixed(4)}:${view.whiteout}:${view.renderedCells || 0}:${tick}:${coreFrame}:${atlasReady}`;
     if (signature !== lastSignature) {
       lastSignature = signature;
@@ -263,7 +338,7 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
           const source = useVideo || !atlasReady ? mosaicVideo : atlas;
           gpu.render(source, source === mosaicVideo ? mosaicFrame : -1, view, coreVideo?.readyState >= 2 && !reduced.matches ? coreVideo : coreAtlas?.complete && coreAtlas.naturalWidth ? coreAtlas : null, coreFrame);
         }
-      } else {
+      } else if (context) {
         context.fillStyle = centered ? '#000' : '#030709';
         context.fillRect(0, 0, width, height);
         if (atlasReady || liveMosaic) {
@@ -327,29 +402,58 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
         context.globalAlpha = 1;
       }
       const scale = displayWidth / width;
-      featured.style.width = `${cellWidth * scale}px`;
-      featured.style.height = `${cellHeight * scale}px`;
-      featured.style.transform = `translate(${originX * scale}px, ${originY * scale}px)`;
+      if (!featured.hidden) {
+        featured.style.width = `${cellWidth * scale}px`;
+        featured.style.height = `${cellHeight * scale}px`;
+        featured.style.transform = `translate3d(${originX * scale}px, ${originY * scale}px, 0)`;
+      }
       for (const marker of scaleMarkers) {
-        const rows = ({'01k': TENTH_K.rows, '1k': oneK.rows, '10k': tenK.rows, '25k': 33})[marker.dataset.scaleMark];
+        const rows = ({'0.1k': TENTH_K.rows, '1k': oneK.rows, '10k': tenK.rows, '25k': 33})[marker.dataset.scaleMark];
         // Move labels with their mosaic boundaries while keeping the text
         // readable at every zoom level. The clipped edge reveals them naturally.
         marker.style.transform = `translateY(${(height - rows * cellHeight) * scale}px)`;
       }
       paintedFrames++;
-      surface.dataset.paintedFrames = paintedFrames;
+      if (filmCapture) surface.dataset.paintedFrames = paintedFrames;
     }
-    surface.style.setProperty('--whiteout', view.whiteout);
-    surface.dataset.columns = view.columns.toFixed(2);
-    surface.dataset.rows = view.rows.toFixed(2);
-    surface.dataset.anchor = corner ? 'lower-left' : 'center';
-    scene.dataset.progress = value.toFixed(4);
+    if (lastWhiteout !== view.whiteout) {
+      lastWhiteout = view.whiteout;
+      surface.style.setProperty('--whiteout', view.whiteout);
+    }
+    const previewReady = atlasReady && (reduced.matches || value >= (journey ? Math.min(1, totalDuration / duration) : .82));
+    if (!stagedAtlas || filmCapture || previewReady) {
+      surface.dataset.columns = view.columns.toFixed(2);
+      surface.dataset.rows = view.rows.toFixed(2);
+    }
+    if (!stagedAtlas || filmCapture) scene.dataset.progress = value.toFixed(4);
+    if (rail) {
+      const index = TEN_K_STAGES.findIndex(stage => stage.key === view.phase);
+      const stage = TEN_K_STAGES[index];
+      const time = elapsedTime() - CENTER_TITLE_MS;
+      const progress = stage ? smoothJourney((time - stage.start) / (stage.settle - stage.start)) : 0;
+      const position = reduced.matches ? index : index > 0 ? index - 1 + progress : 0;
+      const reveal = index <= 0 && !reduced.matches ? progress : 1;
+      const qPos = Math.round(position * 1000) / 1000;
+      const qRev = Math.round(reveal * 1000) / 1000;
+      if (qPos !== lastRailPos || qRev !== lastRailReveal) {
+        lastRailPos = qPos;
+        lastRailReveal = qRev;
+        rail.style.setProperty('--rail-position', qPos);
+        rail.style.setProperty('--rail-reveal', qRev);
+        railSteps.forEach((step, row) => step.style.setProperty('--active-weight', Math.round(Math.max(0, 1 - Math.abs(row - position)) * reveal * 1000) / 1000));
+      }
+    }
+    if (stageTag) stageTag.hidden = view.phase === 'clip' || mosaicOpacity === 0;
     if (scene.dataset.phase !== view.phase) {
       scene.dataset.phase = view.phase;
-      if (stageLabel && STAGE_LABELS[view.phase]) stageLabel.textContent = STAGE_LABELS[view.phase];
+      if (stageTag) stageTag.textContent = view.phase === 'clip' ? '' : view.phase.toUpperCase();
+      for (const step of railSteps) {
+        if (step.dataset.journeyRelease === view.phase) step.setAttribute('aria-current', 'step');
+        else step.removeAttribute('aria-current');
+      }
     }
     readMore?.toggleAttribute('data-highlight', Boolean(view.readMore));
-    setPreviewReady(atlasReady && (reduced.matches || value >= (journey ? Math.min(1, totalDuration / duration) : .82)));
+    setPreviewReady(previewReady);
     if (reduced.matches || filmCapture) video.pause();
     else playFeatured();
 
@@ -375,7 +479,7 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
       clearTimeout(openerTimeout);
       openerTimeout = null;
       video.pause();
-      mosaicVideo.pause(); coreVideo?.pause();
+      mosaicVideo.pause(); coreVideo?.pause(); sharpVideo?.pause();
       if (frameRequest !== null) cancelAnimationFrame(frameRequest);
       frameRequest = null;
       return;
@@ -384,13 +488,18 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
     if (journey) requestAtlas();
     if (!reduced.matches && !filmCapture) {
       playFeatured();
+      if (sharpCore && !sharpVideo.src) {
+        sharpPoster.src = mediaURL(baseDataset, 'mosaic-core.webp?v=source-povs');
+        sharpVideo.preload = 'auto';
+        sharpVideo.src = mediaURL(baseDataset, 'mosaic-core.mp4?v=source-povs');
+      }
       if (!centered || openerFinished) {
         loadMosaic();
-        if (mosaicVideo.src && mosaicVideo.paused) mosaicVideo.play().then(watchMosaic).catch(() => {});
+        if (!stagedAtlas && mosaicVideo.src && mosaicVideo.paused) mosaicVideo.play().then(watchMosaic).catch(() => {});
         coreVideo?.play().catch(() => {});
       }
       startClock();
-    } else { video.pause(); mosaicVideo.pause(); coreVideo?.pause(); }
+    } else { video.pause(); mosaicVideo.pause(); coreVideo?.pause(); sharpVideo?.pause(); }
     schedule();
   }
 
@@ -402,7 +511,7 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
   }
 
   function watchMosaic() {
-    if (mosaicCallback !== null) return;
+    if (stagedAtlas || mosaicCallback !== null) return;
     mosaicCallback = mosaicVideo.requestVideoFrameCallback
       ? mosaicVideo.requestVideoFrameCallback(nextMosaicFrame)
       : setTimeout(nextMosaicFrame, 1000 / 32);
@@ -416,6 +525,13 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
     mosaicCallback = null;
   });
   mosaicVideo.addEventListener('loadeddata', () => { mosaicFrame++; playback(); });
+  if (stagedAtlas) {
+    // A late video can become ready after the zoom animation has stopped drawing.
+    mosaicVideo.addEventListener('timeupdate', () => {
+      if (!sharpVideo.paused && mosaicVideo.currentTime > 0) schedule();
+    });
+    sharpVideo.addEventListener('loadeddata', schedule);
+  }
   if (coreVideo) {const frame=()=>{coreFrame++;schedule();if(!coreVideo.paused)coreVideo.requestVideoFrameCallback?.(frame)};coreVideo.addEventListener('play',()=>coreVideo.requestVideoFrameCallback?.(frame));coreVideo.addEventListener('loadeddata',playback);}
   function finishOpener(skipped = false) {
     if (openerFinished) return;
@@ -432,7 +548,7 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
     video.addEventListener('ended', () => finishOpener());
     if (!filmCapture) {
       video.addEventListener('error', () => finishOpener(true));
-      if (compactGrid) video.addEventListener('canplaythrough', loadMosaic, {once: true});
+      if (compactGrid || stagedAtlas) video.addEventListener('canplaythrough', loadMosaic, {once: true});
       video.addEventListener('waiting', () => {
         if (!document.hidden && !openerFinished && openerTimeout === null) {
           openerTimeout = setTimeout(() => finishOpener(true), 10000);
@@ -446,7 +562,7 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
     if (!filmCapture) window.addEventListener('pageshow', event => {
       if (event.persisted) playback();
     });
-    if (!compactGrid) {
+    if (!compactGrid && (!tenKRelease || filmCapture)) {
       video.src = openerURL;
       video.preload = 'metadata';
     }
@@ -465,11 +581,11 @@ for (const scene of document.querySelectorAll('[data-mosaic-landing], [data-data
     const ratio = Math.min(devicePixelRatio || 1, gpu ? 2 : 1.5, 2560 / Math.max(1, displayWidth));
     width = Math.max(1, Math.round(displayWidth * ratio));
     height = Math.max(1, Math.round(surface.clientHeight * ratio));
-    if (canvas.width !== width || canvas.height !== height) {
+    if (!stagedAtlas && (canvas.width !== width || canvas.height !== height)) {
       canvas.width = width;
       canvas.height = height;
     }
-    if (mosaicLoop) {
+    if (mosaicLoop && !stagedAtlas) {
       const gap = mosaicGap(width / compactGrid);
       mosaicLoop.style.setProperty('--gap-x', `${gap / (2 * width) * 100}%`);
       mosaicLoop.style.setProperty('--gap-y', `${gap / (2 * width) * 100}%`);

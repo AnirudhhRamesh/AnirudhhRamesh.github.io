@@ -54,7 +54,7 @@
 .viewer-affiliation { color: var(--muted); font-size: 14px; }
 .dataset-abstract { margin-top: 20px; }
 .dataset-abstract p { margin: 0; line-height: 1.55; }
-.dataset-abstract .viewer-affiliation-note { margin-top: 8px; color: var(--muted); font-size: 12px; }
+.dataset-abstract .viewer-abstract-note { margin-top: 8px; color: var(--muted); font-size: 12px; }
 .dataset-search + .dataset-acknowledgments,
 .dataset-acknowledgments + .dataset-citation { margin-top: clamp(48px, 6vw, 80px); }
 .dataset-acknowledgments p { margin: 0; line-height: 1.55; }
@@ -110,6 +110,7 @@
 .viewer-stat-map-picker { grid-column: 1 / -1; }
 .viewer-maps-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px; }
 .viewer-maps-layout[hidden], .viewer-single-map[hidden] { display: none; }
+.viewer-analysis-note { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
 .viewer-single-map {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -291,7 +292,7 @@
   background: transparent; text-align: left; font-size: 12px;
 }
 .viewer-map-hour-filters button[data-map="all"] { margin-bottom: 4px; }
-.viewer-map-hour-filters button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+.viewer-map-hour-filters button:is(:hover, :focus-visible, [aria-pressed="true"], [data-highlighted]) {
   border-color: color-mix(in srgb, var(--map-ink) 25%, #23323e);
   background: color-mix(in srgb, var(--map-ink) 12%, #0d1821);
 }
@@ -753,7 +754,7 @@
 
 .viewer-subsets {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   margin: 0 0 10px;
 }
@@ -807,6 +808,8 @@
 .tiny-release-meta, .tiny-splits { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
 .tiny-release-meta { justify-content: space-between; padding: 8px 0 0; }
 .tiny-release-meta a { color: var(--cs-blue-label); font-size: 12px; }
+.viewer-manifest-note { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.viewer-manifest-note a { color: var(--cs-blue-label); }
 .tiny-splits { margin: 0; }
 .tiny-splits dt { color: var(--muted); font-size: 11px; }
 .tiny-splits dd { margin: 0; }

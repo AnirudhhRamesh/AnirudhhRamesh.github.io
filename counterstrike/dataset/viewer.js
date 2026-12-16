@@ -1,6 +1,6 @@
 import {weaponName} from '../shared/video-hud.js';
 import {siteVideo} from '../shared/site-media.js';
-import {defaultRelease, loadRelease, releaseOrder, releases} from './release-metadata.js?v=release-01k';
+import {defaultRelease, loadRelease, manifestRelease, releaseOrder, releases} from './release-metadata.js?v=25k-map-trajectories';
 import {RoundPlayer, indexedOrigin, previewOrigin} from './round-player.js?v=public-indexed';
 import {CloudRoundLayers} from './cloud-round-layers.js?v=pov-audio-sync';
 import {releaseRoundEvents, releaseRoundUtility, renderEventTracks} from './event-timeline.js?v=event-lead-in';
@@ -31,7 +31,7 @@ const releasePreviewBase = 'https://d139mm4b1v05x9.cloudfront.net/releases/cs-1k
 const releasePreviewMatches = new Map();
 const oneKRounds = loadRelease('1k').then(release => new Map(release.matches.map(([id, , rounds]) => [id, new Set(rounds)])))
   .catch(() => new Map());
-const viewerReleaseOrder = ['tiny', ...releaseOrder];
+const viewerReleaseOrder = ['tiny', ...releaseOrder, manifestRelease];
 const releaseFromHash = () => {
   const subset = location.hash.slice(1);
   return Object.hasOwn(releases, subset) ? subset : null;
@@ -237,7 +237,7 @@ function renderOverview(release) {
   select('release-totals').setAttribute('aria-label', `${releases[displayedRelease].name} totals`);
   const totals = [
     ['POV-hours', displayedRelease === 'tiny' ? (release.pov_seconds / 3600).toFixed(2) : formatHours(release.pov_seconds)],
-    ['Matches', number.format(release.matches.length)],
+    ['Matches', number.format(release.match_count ?? release.matches.length)],
     ['Rounds', number.format(release.rounds)],
     ['Clips', number.format(release.clips)],
   ];
@@ -395,12 +395,13 @@ function renderWeaponStats(activeFrames, names, fps, sample) {
   });
   weaponObserver.observe(previewVideo);
 
-  const useSharedPreviews = displayedRelease === '1k' && !sample;
+  const useSharedPreviews = displayedRelease === manifestRelease || (displayedRelease === '1k' && !sample);
   const previewDirectory = useSharedPreviews ? 'data/weapon-previews' : `data/weapon-previews-${displayedRelease}`;
   const previewFor = (side, id) => {
     const prefix = `${side.toLowerCase()}-`;
     const key = prefix + id;
-    if (!sample) return useSharedPreviews && weaponPreviewIds[side].has(id) ? key : null;
+    if (useSharedPreviews) return weaponPreviewIds[side].has(id) ? key : null;
+    if (!sample) return null;
     if (sample.previews[key]) return key;
     if (id !== 42) return null;
     return Object.keys(sample.previews).find(preview => preview.startsWith(prefix)
@@ -487,14 +488,37 @@ function renderWeaponStats(activeFrames, names, fps, sample) {
   buttons[0].click();
 }
 
-function renderCoverageMaps(maps, totalSeconds, releaseHash) {
+function mapShareRow(tag, map, {pov_seconds: seconds}, totalSeconds) {
+  const name = map ? labelMap(map) : 'All';
+  const hours = formatHours(seconds);
+  const share = seconds / totalSeconds * 100;
+  const percent = `${number.format(share)}%`;
+  const row = element(tag);
+  row.style.setProperty('--map-ink', mapColors[map] ?? '#a8e1fa');
+  row.style.setProperty('--map-share', `${share}%`);
+  if (tag === 'button') row.setAttribute('aria-label', `${name}, ${hours} POV-hours, ${percent} of dataset hours`);
+  const track = element('span', null, 'viewer-map-track');
+  track.setAttribute('aria-hidden', 'true');
+  row.append(element('span', name, 'viewer-map-name'), track,
+    element('span', `${hours} h`, 'viewer-map-hours'), element('span', percent, 'viewer-map-share'));
+  return row;
+}
+
+function renderCoverageMaps(maps, totalSeconds, releaseHash, manifestOnly) {
   const mapPicker = select('minimap-maps');
   const singleMap = select('single-map');
   const onlyMap = maps.length === 1;
   mapPicker.closest('.viewer-maps-layout').hidden = onlyMap;
   singleMap.hidden = !onlyMap;
   const mapNote = select('map-note');
-  mapNote.hidden = displayedRelease !== '10k';
+  mapNote.hidden = !manifestOnly && displayedRelease !== '10k';
+  if (manifestOnly) {
+    const count = maps[0][1].sampled_matches;
+    mapNote.textContent = count && maps.every(([, info]) => info.sampled_matches === count)
+      ? `Coverage sampled from ${count} packed matches per map.` : 'Coverage sampled from packed matches.';
+  } else {
+    mapNote.textContent = '* CounterStrike-10K contains only Dust II to explore scaling up imitation learning on a single map.';
+  }
   if (onlyMap) {
     const [[map, info]] = maps;
     const name = labelMap(map);
@@ -547,7 +571,7 @@ function renderCoverageMaps(maps, totalSeconds, releaseHash) {
   const nuke = maps.find(([name]) => name === 'de_nuke')?.[1];
   let floor = 'upper';
   const layout = stage.closest('.viewer-minimap-layout');
-  const pathPrefix = sampled ? `${displayedRelease}-` : '';
+  const pathPrefix = sampled || manifestOnly ? `${displayedRelease}-` : '';
   const areas = createMapAreas(select('map-areas'), select('map-area-preview'), releaseHash, {pathPrefix});
   const animation = createTrajectoryReveal(select('minimap-trajectories'), minimap, releaseHash, areas, pathPrefix);
   const initialMap = sampled ? maps[0][0] : null;
@@ -558,7 +582,7 @@ function renderCoverageMaps(maps, totalSeconds, releaseHash) {
     areas.dispose();
   };
   select('map-areas').hidden = true;
-  const imagePath = map => `data/coverage/${pathPrefix}${map}.webp?v=${sampled ? 'heatmap-reveal' : 'hotspots'}`;
+  const imagePath = map => `data/coverage/${pathPrefix}${map}.webp?v=${pathPrefix ? 'heatmap-reveal' : 'hotspots'}`;
   const assetMap = (map, level = floor) => map === 'de_nuke' && nuke?.floors ? `${map}-${level}` : map;
   const coveredArea = maps.reduce((total, [, info]) => total + info.covered_area, 0);
   const navigationArea = maps.reduce((total, [, info]) => total + info.navigation_area, 0);
@@ -572,6 +596,9 @@ function renderCoverageMaps(maps, totalSeconds, releaseHash) {
     image.alt = `${name}${asset !== map ? ' · Upper' : ''} trajectory hotspots`;
     image.width = image.height = 424;
     tile.append(image, element('span', name));
+    if (manifestOnly) tile.onpointerenter = event => {
+      if (event.pointerType === 'mouse') previewMap(map);
+    };
     return tile;
   }));
   function showCoverage(map, percent) {
@@ -588,8 +615,13 @@ function renderCoverageMaps(maps, totalSeconds, releaseHash) {
     stage.hidden = !map;
     const pathNote = select('map-path-note');
     pathNote.hidden = !sampled || !map;
-    const mapMatches = data.matches.filter(row => row.map === map).length;
-    pathNote.textContent = `${displayName} · ${mapMatches} sampled matches`;
+    if (!pathNote.hidden) {
+      const mapMatches = data.matches.filter(row => row.map === map).length;
+      pathNote.textContent = `${displayName} · ${mapMatches} sampled matches`;
+    }
+    coverage.title = manifestOnly
+      ? 'Share of the map outline visited by alive players in sampled matches'
+      : 'Share of the 2D navigation mesh in 32-unit cells visited by alive players. All maps are weighted by navigation area.';
     floorTabs.hidden = !isFloor;
     for (const button of floorButtons) setPressed(button, button.dataset.floor === floor);
     layout.toggleAttribute('data-map-selected', Boolean(map));
@@ -625,38 +657,39 @@ function renderCoverageMaps(maps, totalSeconds, releaseHash) {
   function previewCoverage(map) {
     if (displayedMap === map) return;
     displayedMap = map;
+    if (manifestOnly) {
+      for (const button of mapPicker.children) button.toggleAttribute('data-highlighted', button.dataset.map === (map ?? 'all'));
+    }
     showCoverage(map, map ? maps.find(([name]) => name === map)[1].coverage_percent : allCoverage);
   }
   function previewMap(map) {
+    if (manifestOnly && map && displayedMap === map && !animation.running) {
+      const asset = assetMap(map);
+      animation.show(asset, imagePath(asset));
+      return;
+    }
     previewCoverage(map);
-    renderMatches(map);
+    if (!manifestOnly) renderMatches(map);
   }
   mapPicker.closest('.viewer-maps-layout').onpointerleave = event => {
     if (event.pointerType !== 'mouse') return;
     previewCoverage(mapFilter ?? initialMap);
-    renderMatches(mapFilter);
+    if (!manifestOnly) renderMatches(mapFilter);
   };
   const mapButtons = options.map(([map, info]) => {
-    const name = map ? labelMap(map) : 'All';
-    const hours = formatHours(info.pov_seconds);
-    const share = info.pov_seconds / totalSeconds * 100;
-    const percent = `${number.format(share)}%`;
-    const button = element('button');
+    const button = mapShareRow('button', map, info, totalSeconds);
     button.type = 'button';
     button.dataset.map = map ?? 'all';
-    button.setAttribute('aria-label', `${name}, ${hours} POV-hours, ${percent} of dataset hours`);
-    button.style.setProperty('--map-ink', mapColors[map] ?? '#a8e1fa');
-    button.style.setProperty('--map-share', `${share}%`);
-    const track = element('span', null, 'viewer-map-track');
-    track.setAttribute('aria-hidden', 'true');
-    button.append(element('span', name, 'viewer-map-name'), track,
-      element('span', `${hours} h`, 'viewer-map-hours'), element('span', percent, 'viewer-map-share'));
     button.addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse') previewMap(map);
     });
+    if (manifestOnly) button.onfocus = () => previewMap(map);
     button.addEventListener('click', () => {
       if (mapFilter !== map) {
-        chooseMap(map);
+        if (manifestOnly) {
+          mapFilter = map;
+          showMapSelection(map);
+        } else chooseMap(map);
         return;
       }
       const asset = assetMap(map);
@@ -702,18 +735,22 @@ function renderDistribution(bins, chart) {
 }
 
 function renderReleaseStats(release, weaponSample) {
-  renderCoverageMaps(Object.entries(release.maps), release.pov_seconds, release.release_sha256);
+  const manifestOnly = displayedRelease === manifestRelease;
+  renderCoverageMaps(Object.entries(release.maps), release.pov_seconds, release.release_sha256, manifestOnly);
   const sides = [['CT', '#80b9ff'], ['T', '#e8bf79']].map(([label, color]) =>
     ({label, color, value: release.teams[label].pov_seconds}));
   renderPie(sides, select('side-pie'), select('side-hours'));
+  select('packed-team-note').hidden = !manifestOnly;
   const activeFrames = weaponSample?.counts
     ?? Object.fromEntries(Object.entries(release.teams).map(([side, team]) => [side, team.active_weapon_frames]));
   const hasWeapons = activeFrames.CT && activeFrames.T;
   const weaponNote = select('weapon-note');
   weaponNote.hidden = hasWeapons && !weaponSample?.sampled_matches;
   if (hasWeapons) {
-    if (weaponSample?.sampled_matches) weaponNote.textContent = `${weaponSample.sampled_matches} sampled matches`;
-    renderWeaponStats(activeFrames, release.weapon_names, release.capture_fps, weaponSample);
+    if (weaponSample?.sampled_matches) {
+      weaponNote.textContent = `${number.format(weaponSample.sampled_matches)} sampled matches${manifestOnly ? ' · 1K clip examples' : ''}`;
+    }
+    renderWeaponStats(activeFrames, release.weapon_names, weaponSample?.fps ?? release.capture_fps, weaponSample);
   } else {
     const weaponPreview = select('weapon-preview');
     weaponPreview.removeAttribute('src');
@@ -741,12 +778,14 @@ function renderReleaseStats(release, weaponSample) {
     }
     axis.push(element('span', formatTime(binCount * width)));
     select('duration-axis').replaceChildren(...axis);
+    select('duration-caption').textContent = manifestOnly ? 'Duration (minutes) · Packed matches' : 'Duration (minutes)';
     select('duration-card').hidden = false;
   }
   const viewTicks = release.alive_view_ticks ?? release.captured_view_ticks;
   if (viewTicks) {
     const aliveOnly = Boolean(release.alive_view_ticks);
-    select('sync-caption').textContent = aliveOnly ? 'Simultaneous alive player views' : 'Simultaneous recorded player views';
+    select('sync-caption').textContent = manifestOnly ? 'Recorded clip overlaps · Packed matches'
+      : aliveOnly ? 'Simultaneous alive player views' : 'Simultaneous recorded player views';
     select('sync-bars').setAttribute('aria-label', select('sync-caption').textContent);
     const total = viewTicks.reduce((sum, ticks) => sum + ticks, 0);
     const bins = viewTicks.map((value, index) => {
@@ -1309,7 +1348,7 @@ function renderSubsetButtons() {
     button.type = 'button';
     button.dataset.subset = id;
     const modalities = element('span', null, 'viewer-subset-tags');
-    modalities.setAttribute('aria-label', 'Modalities');
+    modalities.setAttribute('aria-label', id === manifestRelease ? 'Availability' : 'Modalities');
     modalities.append(...release.modalities.map(label => element('span', label)));
     const maps = element('span', null, 'viewer-subset-tags viewer-subset-maps');
     maps.setAttribute('aria-label', 'Maps');
@@ -1360,10 +1399,11 @@ async function loadViewer(subset) {
   }
   pendingRelease = subset;
   stats.setAttribute('aria-busy', 'true');
+  const manifestOnly = subset === manifestRelease;
   try {
     const [release, matchRounds, pilot, weaponSample, sharedRounds] = await Promise.all([
       loadRelease(subset),
-      loadMatchRounds(subset),
+      manifestOnly ? null : loadMatchRounds(subset),
       subset === '1k' ? cloudPilot : null,
       subset === '1k' ? null : readJSON(`data/coverage/weapons-${subset}.json`).catch(() => null),
       subset === '10k' ? oneKRounds : null,
@@ -1390,6 +1430,14 @@ async function loadViewer(subset) {
     page = 0;
     select('feed').textContent = '';
     showPreview(null, '');
+    renderOverview(release);
+    select('tiny-details').hidden = subset !== 'tiny';
+    select('manifest-details').hidden = !manifestOnly;
+    select('match-browser').hidden = select('round-browser').hidden = manifestOnly;
+    if (manifestOnly) {
+      renderReleaseStats(release, weaponSample);
+      return;
+    }
     const matches = release.matches.map(([match_id, map, rounds]) => ({match_id, map, rounds}));
     const ready = subset === '1k' ? new Map([[opening.match_id, [opening.round_idx]], [firstMatchPreview.match_id, [firstMatchPreview.round_idx]]]) : new Map();
     if (sharedRounds) {
@@ -1409,8 +1457,6 @@ async function loadViewer(subset) {
     };
     const saved = roundSelections.get(subset);
     mapFilter = saved?.map ?? null;
-    renderOverview(release);
-    select('tiny-details').hidden = subset !== 'tiny';
     setPreviewNotes(true);
     renderReleaseStats(release, subset === 'tiny' && weaponSample?.release_sha256 !== release.release_sha256 ? null : weaponSample);
     const requested = data.matches.find(row => row.match_id === (saved?.matchId ?? localOptions.get('match')));

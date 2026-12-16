@@ -74,6 +74,16 @@ export function tenKJourneyAt(elapsed, reduced = false) {
   return releaseJourneyAt(elapsed, reduced, TEN_K_STAGES, TEN_K_JOURNEY_MS);
 }
 
+export const TWENTY_FIVE_K_STAGES = [
+  ...TEN_K_STAGES,
+  {key: '25k', columns: 37, rows: 37, start: 10000, settle: 12600},
+];
+export const TWENTY_FIVE_K_JOURNEY_MS = CENTER_TITLE_MS + TWENTY_FIVE_K_STAGES.at(-1).settle + finalHold;
+
+export function twentyFiveKJourneyAt(elapsed, reduced = false) {
+  return releaseJourneyAt(elapsed, reduced, TWENTY_FIVE_K_STAGES, TWENTY_FIVE_K_JOURNEY_MS);
+}
+
 export function centerJourneyAt(elapsed, reduced = false) {
   return releaseJourneyAt(elapsed, reduced, CENTER_STAGES, CENTER_JOURNEY_MS);
 }

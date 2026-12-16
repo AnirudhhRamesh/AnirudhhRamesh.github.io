@@ -1,4 +1,4 @@
-import {defaultRelease, loadRelease} from './release-metadata.js?v=release-01k';
+import {loadRelease, manifestRelease} from './release-metadata.js?v=25k-map-trajectories';
 import {siteVideo} from '../shared/site-media.js';
 
 const gallery = document.querySelector('.feature-icons');
@@ -135,13 +135,12 @@ const playPovs = createAtlas(povStage, {
 }, 5, (featuredRound?.povs ?? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).map(pov => `P${String(pov).padStart(2, '0')}`));
 
 const hours = gallery.querySelector('[data-feature-hours]');
-const release = await loadRelease(defaultRelease).catch(() => null);
+const release = await loadRelease(manifestRelease).catch(() => null);
 const number = new Intl.NumberFormat('en');
 const totalHours = release ? Math.floor(release.pov_seconds / 3600) : Number(hours.textContent.replaceAll(',', ''));
 gallery.querySelector('[data-feature-total-label]').textContent = `${number.format(totalHours)} `;
-if (release?.synchronized_ticks != null) {
-  const synchronizedHours = release.synchronized_ticks / release.tick_rate / 3600;
-  gallery.querySelector('[data-feature-sync-hours]').textContent = number.format(Math.floor(synchronizedHours));
+if (release) {
+  gallery.querySelector('[data-feature-sync-hours]').textContent = number.format(Math.floor(release.verified_packed_sync_hours));
 }
 const comma = document.createElement('span');
 comma.className = 'feature-comma';

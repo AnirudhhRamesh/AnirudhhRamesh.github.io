@@ -24,7 +24,7 @@ function setLoadingText(message, animated = false) {
 }
 
 function loadManifest(dataset = '10k', staged = false) {
-  const path = assetURL(staged ? 'data/mosaic-stages.json?v=wide-10k' : 'data/mosaic-previews.json', dataset);
+  const path = assetURL(staged ? `data/mosaic-stages.json?v=${dataset}` : 'data/mosaic-previews.json', dataset);
   if (!manifestRequests.has(path)) manifestRequests.set(path, fetch(path).then(response => {
     if (!response.ok) throw Error('Preview catalog could not be loaded.');
     return response.json();
@@ -133,7 +133,7 @@ function tileAt(surface, point) {
   if (atlas) {
     const x = column + Math.floor(atlas / 2);
     const y = row + Math.floor(atlas / 2);
-    return x < 0 || y < 0 || x >= atlas || y >= atlas ? null : {index:y * atlas + x, dataset:'10k', atlas};
+    return x < 0 || y < 0 || x >= atlas || y >= atlas ? null : {index:y * atlas + x, dataset:surface.dataset.previewDataset || '10k', atlas};
   }
   const centered = Boolean(surface.closest('[data-center-journey]'));
   const core = surface.dataset.mixedDatasets === 'true' && (centered ? coreReleaseCell(column, row) : column >= 0 && column < 9 && row <= 0 && row > -7);
@@ -177,7 +177,7 @@ async function open(surface, point, onActive) {
     active.clip = clip;
     popup.dataset.sample = clip.sample_key;
     const source = tile.atlas ? `media/hover-sharp/${clip.match}.mp4` : clip.video;
-    const url = assetURL(source, dataset);
+    const url = assetURL(source, tile.atlas ? clip.previewDataset ?? '10k' : dataset);
     video.onloadeddata = () => {
       if (id === request) {
         loading.hidden = true;

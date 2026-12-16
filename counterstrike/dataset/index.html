@@ -11,14 +11,18 @@
   <link rel="stylesheet" href="../index.css?v=centered-byline">
   <link rel="stylesheet" href="../landing-mosaic.css">
   <link rel="stylesheet" href="../shared/syntax-highlighting.css">
-  <link rel="stylesheet" href="viewer.css?v=public-indexed">
+  <link rel="stylesheet" href="viewer.css?v=25k-map-trajectories">
   <link rel="stylesheet" href="feature-icons.css?v=settled-hours">
   <script type="module" src="../index.js?v=recorded-inputs"></script>
-  <script type="module" src="viewer.js?v=public-indexed"></script>
+  <script type="module" src="viewer.js?v=25k-subset-hover"></script>
   <script type="module" src="dataset-search.js?v=search-dots"></script>
-  <script type="module" src="feature-icons.js?v=settled-hours"></script>
+  <script type="module" src="feature-icons.js?v=25k-map-trajectories"></script>
 </head>
 <body class="counterstrike-page project-index dataset-release-page">
+  <div id="0.1k" aria-hidden="true"></div>
+  <div id="1k" aria-hidden="true"></div>
+  <div id="10k" aria-hidden="true"></div>
+  <div id="25k" aria-hidden="true"></div>
   <div class="project-shell">
     <nav class="dataset-back-nav" aria-label="Main navigation">
       <a href="../" aria-label="Back to CounterStrike" title="Back to CounterStrike">
@@ -41,7 +45,7 @@
             <a href="https://x.com/arnie_hacker" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 2h3.3l-7.2 8.2L23.5 22h-6.7l-5.3-6.9L5.5 22H2.2l7.8-9L.5 2h6.9l4.8 6.3L18.9 2Zm-1.2 18h1.8L6.4 3.9H4.5L17.7 20Z"/></svg></a>
           </span>
         </p>
-        <p class="viewer-affiliation">ETH Zürich<sup>*</sup></p>
+        <p class="viewer-affiliation">ETH Zürich<sup>1</sup></p>
         <div class="project-links">
           <span class="publication-tag viewer-venue">NeurIPS 2026 E&amp;D</span>
           <a href="https://arxiv.org/abs/2612.01376">Paper</a>
@@ -51,8 +55,9 @@
       </header>
       <section class="dataset-abstract" aria-labelledby="abstract-title">
         <h2 id="abstract-title" class="dataset-section-heading">Abstract</h2>
-        <p>CounterStrike-25K is a dataset of 25,000+ hours of professional Counter-Strike 2 matches across 8 maps with ten synchronized player views. It pairs first-person video and stereo audio with frame-aligned actions and states and tick-level game events for multi-agent imitation learning and world modeling. Over 10,000 hours (Tiny, 0.1K, 1K, and 10K) are hosted directly on Hugging Face. Due to storage constraints, the full 25K release is shared as a <a href="https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset/tree/main/releases/25k">manifest</a> with HLTV source URLs that you can render using our pipeline.</p>
-        <p class="viewer-affiliation-note">* Work done while a student at ETH Zürich.</p>
+        <p>CounterStrike-25K is a dataset of 25,000+ hours of professional Counter-Strike 2 matches across 8 maps with ten synchronized player views. It pairs first-person video and stereo audio with frame-aligned actions and states and tick-level game events for multi-agent imitation learning and world modeling.<sup>2</sup></p>
+        <p class="viewer-abstract-note"><sup>1</sup> Work done while a student at ETH Zürich.</p>
+        <p class="viewer-abstract-note"><sup>2</sup> Over 10,000 hours (Tiny, 0.1K, 1K, and 10K) are hosted directly on Hugging Face, and the <a href="https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset/tree/main/releases/25k">full 25K manifest</a> with HLTV source URLs is available to render using our pipeline.</p>
       </section>
       <section class="dataset-modality-section" id="dataset-modalities" aria-labelledby="features-title">
         <h2 id="features-title" class="dataset-section-heading">Features</h2>
@@ -92,12 +97,12 @@
           </figure>
           <figure class="feature-hours">
             <div class="feature-art feature-hours-art" aria-hidden="true">
-              <div class="feature-total-number"><span data-feature-hours>9,823</span></div>
+              <div class="feature-total-number"><span data-feature-hours>26,972</span></div>
             </div>
             <figcaption>
-              <span class="feature-total-label"><span class="feature-sr-only" data-feature-total-label>9,823 </span>Total hours</span>
-              <span class="feature-sync-hours"><strong data-feature-sync-hours></strong><span>Synchronized hours<sup>*</sup></span></span>
-              <small class="feature-sync-note">*2+ POVs</small>
+              <span class="feature-total-label"><span class="feature-sr-only" data-feature-total-label>26,972 </span>Total hours</span>
+              <span class="feature-sync-hours"><strong data-feature-sync-hours>3,479</strong><span>Synchronized hours<sup>*</sup></span></span>
+              <small class="feature-sync-note">*2+ POVs in packed matches</small>
             </figcaption>
           </figure>
           <figure class="feature-inputs-card">
@@ -233,6 +238,9 @@ sample = <span class="nf">next</span>(<span class="nf">iter</span>(dataset))
           <h2 id="viewer-overview-title" class="dataset-section-heading">Dataset Viewer</h2>
           <div class="viewer-subsets" data-subset-picker role="group" aria-label="Dataset subsets"></div>
           <dl class="viewer-release-totals" data-release-totals aria-label="Release totals"></dl>
+          <p class="viewer-manifest-note" data-manifest-details hidden>
+            <a href="https://huggingface.co/datasets/ArnieRamesh/CounterStrike-Dataset/tree/main/releases/25k">View the 25K manifest</a> · Match previews are available in the smaller subsets.
+          </p>
           <div id="tiny" class="viewer-tiny-details" data-tiny-details hidden>
             <div class="tiny-release-meta">
               <dl class="tiny-splits" aria-label="Split sizes in POV-hours">
@@ -261,13 +269,14 @@ sample = <span class="nf">next</span>(<span class="nf">iter</span>(dataset))
                 <div class="viewer-stat-pie" data-side-pie aria-hidden="true"></div>
                 <ul class="viewer-stat-legend" data-side-hours aria-label="POV-hour share by side"></ul>
               </div>
+              <p class="viewer-analysis-note" data-packed-team-note hidden>Packed matches</p>
             </section>
             <section class="viewer-stat viewer-stat-distribution" data-duration-card aria-labelledby="viewer-duration-title" hidden>
               <h3 id="viewer-duration-title">Round durations</h3>
               <ol class="viewer-distribution" data-duration-bars aria-label="Released round counts by duration"></ol>
               <div class="viewer-distribution-axis" data-duration-axis aria-hidden="true"></div>
               <div class="viewer-distribution-foot">
-                <span title="Elapsed time from the first released POV frame to the end of the last released POV clip">Duration (minutes)</span>
+                <span data-duration-caption title="Elapsed time from the first released POV frame to the end of the last released POV clip">Duration (minutes)</span>
                 <output class="viewer-distribution-detail"></output>
               </div>
             </section>
@@ -344,7 +353,7 @@ sample = <span class="nf">next</span>(<span class="nf">iter</span>(dataset))
             </section>
           </div>
         </section>
-        <section class="viewer-browser" aria-label="Matches">
+        <section class="viewer-browser" data-match-browser aria-label="Matches">
           <header class="viewer-match-tools">
             <input type="search" data-round-lookup aria-label="Match or round ID" placeholder="Paste a match or round ID" autocomplete="off" spellcheck="false" disabled>
             <p data-round-lookup-status role="status"></p>
@@ -368,7 +377,7 @@ sample = <span class="nf">next</span>(<span class="nf">iter</span>(dataset))
             </div>
           </aside>
         </section>
-        <section class="viewer-round-player" id="round-viewer" aria-label="Synchronized round playback">
+        <section class="viewer-round-player" id="round-viewer" data-round-browser aria-label="Synchronized round playback">
           <div class="viewer-round-stage">
             <div class="viewer-round-skeleton" aria-hidden="true">
               <div class="viewer-team-row" data-team="CT">
